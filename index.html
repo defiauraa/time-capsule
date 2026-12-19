@@ -1576,7 +1576,7 @@ for (const r of document.querySelectorAll("input[name=where]")) r.addEventListen
 function refreshBase(){
   $("setup").hidden = !!DEFAULT_CONTRACT;   // once the contract is built in, visitors never see the set-up
   $("addrNow").textContent = contract() || "none yet";
-  $("baseText").textContent = !online ? "In this preview, locking is real but nothing is saved." : contract() ? "Kept on the blockchain for good. Photos, voice, video and USDC go here." : "Needs the one-time set-up at the bottom of this page first.";
+  $("baseText").textContent = !online ? "In this preview, locking is real but nothing is saved." : contract() ? "Kept on the blockchain for good. Photos, voice, video and USDC go here." : "Needs a one-time set-up, which you can do in the last step.";
   paintTaps();
 }
 
