@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { PrivyProvider, usePrivy, useWallets, useLogin } from "@privy-io/react-auth";
-import { baseSepolia } from "viem/chains";
+import { base } from "viem/chains";
 
 // Small bridge so the plain-JS page can use Privy: login with Google or email,
 // and get the Ethereum provider of the wallet Privy makes for the person.
@@ -24,7 +24,7 @@ function Bridge(){
       login: (method) => new Promise((res, rej) => { pend.current = { res, rej }; login(method ? { loginMethods:[method] } : undefined); }),
       logout,
       email: () => (user && (user.google?.email || user.email?.address)) || "",
-      provider: async () => { if (!embedded) throw new Error("no wallet yet"); await embedded.switchChain(baseSepolia.id).catch(() => {}); return embedded.getEthereumProvider(); },
+      provider: async () => { if (!embedded) throw new Error("no wallet yet"); await embedded.switchChain(base.id).catch(() => {}); return embedded.getEthereumProvider(); },
       address: () => embedded ? embedded.address : ""
     };
     if (pReady && wReady) ready(api);
@@ -42,7 +42,7 @@ window.PrivyAuth = {
       <PrivyProvider appId={appId} config={{
         loginMethods: ["google", "email"],
         appearance: { theme: "light", accentColor: "#1652F0", landingHeader: "Sign in to Time Capsule", showWalletLoginFirst: false },
-        defaultChain: baseSepolia, supportedChains: [baseSepolia],
+        defaultChain: base, supportedChains: [base],
         embeddedWallets: { ethereum: { createOnLogin: "users-without-wallets" } }
       }}><Bridge/></PrivyProvider>);
     return readyP;
