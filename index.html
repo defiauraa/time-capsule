@@ -713,7 +713,7 @@ const fmtDay = t => new Date(t * 1000).toLocaleDateString(undefined, {day:"numer
 const fmtWhen = t => new Date(t * 1000).toLocaleString(undefined, {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"});
 const short = a => a.slice(0,6) + "…" + a.slice(-4);
 const kb = n => n < 1000 ? n + " B" : Math.round(n/1000) + " KB";
-const contract = () => store.get("tc-contract2") || DEFAULT_CONTRACT;
+const contract = () => DEFAULT_CONTRACT || store.get("tc-contract2");
 const usd = v => Number(V.formatUnits(v, 6)).toLocaleString(undefined, {maximumFractionDigits:2});
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const bytesToB64u = b => { let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); };
@@ -1049,6 +1049,7 @@ $("gift").addEventListener("input", () => { if (giftUnits() > 0n) $("w-base").ch
 for (const r of document.querySelectorAll("input[name=where]")) r.addEventListener("change", paintTaps);
 
 function refreshBase(){
+  $("setup").hidden = !!DEFAULT_CONTRACT;   // once the contract is built in, visitors never see the set-up
   $("addrNow").textContent = contract() || "none yet";
   $("baseText").textContent = !online ? "In this preview, sealing is real but nothing is saved." : contract() ? "Kept on the blockchain for good. Photos, voice, video and USDC go here." : "Needs the one-time set-up at the bottom of this page first.";
   paintTaps();
@@ -1361,7 +1362,8 @@ $("deploy").addEventListener("click", async () => {
     m.textContent = "Putting it on Base Sepolia…";
     const rc = await tx.wait();
     store.set("tc-contract2", rc.contractAddress); refreshBase();
-    m.className = "msg ok"; m.innerHTML = `Done. Your contract is at <code>${esc(rc.contractAddress)}</code>.`;
+    m.className = "msg ok"; m.innerHTML = `Done. Your contract is at <code>${esc(rc.contractAddress)}</code>. <button class="pill dark" id="copyContract" type="button" style="min-height:40px;margin-top:8px">Copy address</button>`;
+    $("copyContract").addEventListener("click", () => navigator.clipboard.writeText(rc.contractAddress).then(() => toast("Address copied"), () => {}));
   } catch (e) { m.className = "msg bad"; m.textContent = friendly(e); }
   finally { $("deploy").disabled = false; }
 });
