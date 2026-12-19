@@ -243,6 +243,9 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .sheet .pill small{margin-left:auto;font-weight:500;font-size:13px;opacity:.8}
 .sheet .linkrow .pill{width:auto;margin-top:0;justify-content:center}
 .sheet .f{margin-top:18px}
+.sheet .pill .g{width:20px;height:20px}
+.or{display:flex;align-items:center;gap:10px;margin:18px 0 0;color:var(--soft);font:700 12px "Space Grotesk",sans-serif;text-transform:uppercase;letter-spacing:.05em}
+.or::before,.or::after{content:"";flex:1;height:2px;background:var(--ink);opacity:.15}
 
 /* ---------- signed-in area ---------- */
 body.inapp{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
@@ -636,6 +639,9 @@ body.inapp .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:6
     <p class="small" id="sheetText">Needed to seal on Base, add USDC or claim a gift. Opening a message never needs it.</p>
     <div id="sheetChoices">
       <button class="pill pink" id="useDemo" type="button" hidden>Try the sample account <small>preview</small></button>
+      <button class="pill pink" id="useGoogle" type="button" hidden><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path fill="#171717" d="M21.6 12.23c0-.68-.06-1.36-.18-2.02H12v3.83h5.38a4.6 4.6 0 0 1-2 3.02v2.5h3.24c1.9-1.75 2.98-4.33 2.98-7.33Z"/><path fill="#171717" d="M12 22c2.7 0 4.98-.9 6.63-2.43l-3.24-2.5c-.9.6-2.05.95-3.39.95-2.6 0-4.8-1.76-5.6-4.12H3.07v2.58A10 10 0 0 0 12 22Z"/><path fill="#171717" d="M6.4 13.9a6 6 0 0 1 0-3.8V7.52H3.07a10 10 0 0 0 0 8.96L6.4 13.9Z"/><path fill="#171717" d="M12 5.98c1.47 0 2.79.5 3.83 1.5l2.87-2.87A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.93 5.52L6.4 10.1C7.2 7.74 9.4 5.98 12 5.98Z"/></svg> Continue with Google <small>no wallet needed</small></button>
+      <button class="pill light" id="useEmail" type="button" hidden>Continue with email <small>we send a code</small></button>
+      <p class="or" id="orWallet" hidden><span>or use a wallet</span></p>
       <button class="pill dark" id="useBase" type="button">Sign in with Base <small>Face ID, no app</small></button>
       <button class="pill ghost" id="useInjected" type="button">Use my wallet app <small>Coinbase Wallet, MetaMask</small></button>
     </div>
@@ -656,6 +662,7 @@ body.inapp .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:6
 // ===== Settings =====
 const APP_NAME = "Time Capsule";        // change the name here
 const DEFAULT_CONTRACT = "";            // filled in once the contract is on Base Sepolia
+const PRIVY_APP_ID = "";                // Privy App ID for Google and email sign-in (public value)
 const USDC = "0x036CbD53842c5426634e7929541eC2318f3dCF7e"; // Circle's USDC on Base Sepolia
 // ====================
 const CHAIN_ID = 84532, RPC = "https://sepolia.base.org", EXPLORER = "https://sepolia.basescan.org";
@@ -809,7 +816,7 @@ const stopTimers = () => { timers.forEach(clearInterval); timers = []; };
     if (opened) return;
     if (t > now()) { shake(env); bubble($("demoBubble"), "Not yet. " + Math.ceil(t - now()) + "s to go"); return; }
     opened = true; await breakSeal(env);
-    env.querySelector(".letter").innerHTML = "<b style='font:400 14px 'Instrument Serif',Georgia,serif'>Hi, future you.</b><br>You waited. The $20 is yours.";
+    env.querySelector(".letter").innerHTML = "<b style=\"font:400 15px 'Archivo Black',sans-serif\">Hi, future you.</b><br>You waited. The $20 is yours.";
     $("demoHint").textContent = "That's how it feels on the day.";
     setTimeout(() => { env.className = "env closed"; env.querySelector(".letter").innerHTML = "<i></i><i></i><i></i><i></i>"; t = now() + 8; opened = false; $("demoHint").textContent = "Try it: tap the bow"; }, 5000);
   });
@@ -848,13 +855,29 @@ function openSheet(why){
   $("sheet").hidden = false;
 }
 function closeSheet(){ $("sheet").hidden = true; if (resolveConnect && !wallet.signer) { resolveConnect.rej(new Error("cancelled")); } resolveConnect = null; }
+async function privy(){
+  if (!window.PrivyAuth) await loadScript("privy.js");
+  return window.PrivyAuth.start(PRIVY_APP_ID);
+}
+async function waitFor(fn, ms = 20000){
+  const end = Date.now() + ms;
+  while (Date.now() < end) { const v = await fn().catch(() => null); if (v) return v; await new Promise(r => setTimeout(r, 400)); }
+  throw new Error("Sign-in took too long. Try again.");
+}
 async function connectWith(kind){
   const m = $("sheetMsg"); m.className = "msg";
   if (!online) { m.className = "msg bad"; m.textContent = "Sign-in works on the live site, not in this preview."; return; }
   try {
     m.textContent = "Connecting…";
     let eip;
-    if (kind === "base") {
+    if (kind === "google" || kind === "email") {
+      m.textContent = "Opening sign-in…";
+      const pa = await privy();
+      if (!(pa.authenticated && pa.address())) await pa.login(kind);
+      m.textContent = "Getting your account ready…";
+      eip = await waitFor(async () => { const a = window.PrivyAuth && await window.PrivyAuth.start(PRIVY_APP_ID); return a && a.address() ? a.provider() : null; });
+      kind = "privy";
+    } else if (kind === "base") {
       if (!window.BaseAccount) await loadScript("baseaccount.js");
       eip = window.BaseAccount.createBaseAccountSDK({ appName: APP_NAME, appChainIds:[CHAIN_ID] }).getProvider();
     } else {
@@ -869,6 +892,7 @@ async function connectWith(kind){
 }
 function disconnect(){
   if (wallet.kind === "base" && wallet.eip && wallet.eip.disconnect) wallet.eip.disconnect().catch(() => {});
+  if (wallet.kind === "privy" && window.PrivyAuth) window.PrivyAuth.start(PRIVY_APP_ID).then(a => a.logout()).catch(() => {});
   Object.assign(wallet, { eip:null, signer:null, address:null, kind:null }); store.set("tc-kind", ""); paintWallet(); $("sheet").hidden = true; if (!$("app").hidden) leaveApp();
 }
 async function usdcBalance(addr){ try { return await new V.Contract(USDC, ERC20, new V.JsonRpcProvider(RPC, CHAIN_ID, { staticNetwork:true })).balanceOf(addr); } catch (e) { return null; } }
@@ -884,6 +908,9 @@ async function paintWallet(){
 }
 $("connectBtn").addEventListener("click", () => signedIn() ? enterApp("home") : openSheet());
 $("useBase").addEventListener("click", () => connectWith("base"));
+$("useGoogle").addEventListener("click", () => connectWith("google"));
+$("useEmail").addEventListener("click", () => connectWith("email"));
+for (const id of ["useGoogle","useEmail","orWallet"]) $(id).hidden = !PRIVY_APP_ID;
 $("useInjected").addEventListener("click", () => connectWith("injected"));
 $("disconnect").addEventListener("click", disconnect);
 $("sheetClose").addEventListener("click", closeSheet);
@@ -1716,6 +1743,9 @@ async function restore(){
     if (kind === "injected" && window.ethereum) {
       const a = await window.ethereum.request({ method:"eth_accounts" });
       if (a && a.length) await useProvider(window.ethereum, "injected");
+    } else if (kind === "privy" && PRIVY_APP_ID) {
+      const pa = await privy();
+      if (pa.authenticated) await useProvider(await waitFor(async () => pa.address() ? pa.provider() : null, 8000), "privy");
     } else if (kind === "base") {
       await loadScript("baseaccount.js");
       const eip = window.BaseAccount.createBaseAccountSDK({ appName: APP_NAME, appChainIds:[CHAIN_ID] }).getProvider();
