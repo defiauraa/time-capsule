@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2155F5">
-<script>try{var r=document.documentElement,n=new Date(),x=n.getMonth()===11||(n.getMonth()===0&&n.getDate()<=6);if(x)r.classList.add("xmas");var t=localStorage.getItem("unwrap-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");r.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=x?(t==="dark"?"#0D2418":"#1E6B46"):(t==="dark"?"#141A36":"#2155F5")}catch(e){}</script>
+<script>var XMAS_LOOK="blue";try{var r=document.documentElement,n=new Date(),x=n.getMonth()===11||(n.getMonth()===0&&n.getDate()<=6);var LK=XMAS_LOOK,q=(location.search.match(/[?&]look=(pine|night|wine|blue)/)||[])[1];if(q){LK=q;x=true}if(x){r.classList.add("xmas");r.dataset.look=LK}var TC={pine:["#1E6B46","#0D2418"],night:["#16285A","#0A1430"],wine:["#6E1832","#2A0A14"],blue:["#2155F5","#141A36"]};var t=localStorage.getItem("unwrap-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");r.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=(x?TC[LK]:TC.blue)[t==="dark"?1:0]}catch(e){}</script>
 <title>Unwrap · Some surprises are worth waiting for</title>
 <meta name="description" content="Wrap messages, photos, videos, voice notes and USDC into a digital gift that stays locked until the date you choose. Share a link, and they unwrap it when the time comes. Powered by Base.">
 <meta property="og:type" content="website">
@@ -55,19 +55,23 @@ html[data-theme=dark] .theme-btn .sun{display:block}
 .theme-btn:active,.menu-btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
 @media(max-width:420px){body:not(.inapp) .theme-btn{display:none}}
 /* ---------- Christmas season (html.xmas, Dec 1 to Jan 6) ---------- */
-html.xmas{--blue:#1E6B46;--cor:#E2373F;--yel:#FFD24A;--mint:#9FE3BC}
-html.xmas[data-theme=dark]{--bg:#0D2418;--surf:#143323;--surf2:#1C422F}
-html.xmas svg [fill="#2155F5"]{fill:#1E6B46}
-html.xmas svg [fill="#FF705F"]{fill:#E2373F}
-html.xmas svg [fill="#FFD84D"]{fill:#FFD24A}
-html.xmas svg [fill="#79E6BD"]{fill:#9FE3BC}
+html[data-look=pine]{--blue:#1E6B46;--cor:#E2373F;--yel:#FFD24A;--mint:#9FE3BC}
+html[data-look=pine][data-theme=dark]{--bg:#0D2418;--surf:#143323;--surf2:#1C422F}
+html[data-look=night]{--blue:#16285A;--cor:#E03A48;--yel:#F5C451;--mint:#BFE6F5}
+html[data-look=night][data-theme=dark]{--bg:#0A1430;--surf:#13214A;--surf2:#1B2C5C}
+html[data-look=wine]{--blue:#6E1832;--cor:#E4566A;--yel:#F2C25B;--mint:#F6D9AC}
+html[data-look=wine][data-theme=dark]{--bg:#2A0A14;--surf:#3D1220;--surf2:#4D1A2B}
+html.xmas svg [fill="#2155F5"]{fill:var(--blue)}
+html.xmas svg [fill="#FF705F"]{fill:var(--cor)}
+html.xmas svg [fill="#FFD84D"]{fill:var(--yel)}
+html.xmas svg [fill="#79E6BD"]{fill:var(--mint)}
 html.xmas .hero h1 .hl,html.xmas .hl{color:var(--yel)}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden;display:none}
 html.xmas #snow{display:block}
 #snow i{position:absolute;top:-12px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.85;box-shadow:0 0 6px rgb(255 255 255/.6);animation:snowfall var(--d) linear var(--dl) infinite;left:var(--x)}
 @keyframes snowfall{0%{transform:translate3d(0,-20px,0)}50%{transform:translate3d(var(--sw),50vh,0)}100%{transform:translate3d(0,105vh,0)}}
 html.xmas .bar::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;pointer-events:none;
-  background:radial-gradient(circle at 10px 2px,#E2373F 3.5px,transparent 4px) 0 0/80px 10px,radial-gradient(circle at 30px 2px,#FFD24A 3.5px,transparent 4px) 0 0/80px 10px,radial-gradient(circle at 50px 2px,#9FE3BC 3.5px,transparent 4px) 0 0/80px 10px,radial-gradient(circle at 70px 2px,#fff 3.5px,transparent 4px) 0 0/80px 10px;opacity:0;transition:opacity .2s}
+  background:radial-gradient(circle at 10px 2px,var(--cor) 3.5px,transparent 4px) 0 0/80px 10px,radial-gradient(circle at 30px 2px,var(--yel) 3.5px,transparent 4px) 0 0/80px 10px,radial-gradient(circle at 50px 2px,var(--mint) 3.5px,transparent 4px) 0 0/80px 10px,radial-gradient(circle at 70px 2px,#fff 3.5px,transparent 4px) 0 0/80px 10px;opacity:0;transition:opacity .2s}
 html.xmas .bar.scrolled::after{opacity:1}
 @media(prefers-reduced-motion:reduce){#snow{display:none!important}}
 html.theme-anim,html.theme-anim *{transition:background-color .3s,color .3s,border-color .3s!important}
@@ -867,8 +871,8 @@ body.inapp .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:6
               <p class="f" id="styleLabel">Wrapping</p>
               <div class="styles" id="styles" role="group" aria-labelledby="styleLabel">
                 <button type="button" class="style-opt" data-w="yellow" aria-pressed="false"><span class="sw" style="--box:var(--yel);--rib:var(--cor)"></span>Classic</button>
-                <button type="button" class="style-opt" data-w="coral" aria-pressed="true"><span class="sw" style="--box:var(--cor);--rib:var(--yel)"></span><span data-xmas="Red">Coral</span></button>
-                <button type="button" class="style-opt" data-w="blue" aria-pressed="false"><span class="sw" style="--box:var(--blue);--rib:var(--yel)"></span><span data-xmas="Pine">Capsule</span></button>
+                <button type="button" class="style-opt" data-w="coral" aria-pressed="true"><span class="sw" style="--box:var(--cor);--rib:var(--yel)"></span><span data-xmas-cor>Coral</span></button>
+                <button type="button" class="style-opt" data-w="blue" aria-pressed="false"><span class="sw" style="--box:var(--blue);--rib:var(--yel)"></span><span data-xmas-cap>Capsule</span></button>
                 <button type="button" class="style-opt" data-w="party" aria-pressed="false"><span class="sw w-party" style="--box:var(--mint);--rib:var(--cor)"></span>Party</button>
                 <button type="button" class="style-opt" data-w="cream" aria-pressed="false"><span class="sw" style="--box:#FFF8E8;--rib:#171717"></span>Minimal</button>
               </div>
@@ -2396,8 +2400,8 @@ async function probe(){
 (function(){
   var root = document.documentElement, meta = document.querySelector('meta[name=theme-color]');
   function paint(){ var d = root.dataset.theme === "dark";
-    var x = root.classList.contains("xmas");
-    if (meta) meta.content = x ? (d ? "#0D2418" : "#1E6B46") : (d ? "#141A36" : "#2155F5");
+    var TC = {pine:["#1E6B46","#0D2418"],night:["#16285A","#0A1430"],wine:["#6E1832","#2A0A14"],blue:["#2155F5","#141A36"]};
+    if (meta) meta.content = (TC[root.dataset.look] || TC.blue)[d ? 1 : 0];
     var b = document.getElementById("themeBtn"); if (b) { b.setAttribute("aria-label", d ? "Switch to light mode" : "Switch to dark mode"); b.setAttribute("aria-pressed", d ? "true" : "false"); }
     var m = document.getElementById("menuTheme"); if (m) m.textContent = d ? "Light mode" : "Dark mode"; }
   function flip(){ var t = root.dataset.theme === "dark" ? "light" : "dark";
@@ -2406,6 +2410,8 @@ async function probe(){
   if (!root.dataset.theme) root.dataset.theme = "light";
   if (root.classList.contains("xmas")) {
     document.querySelectorAll("[data-xmas]").forEach(function(el){ el.textContent = el.getAttribute("data-xmas"); });
+    var lk = root.dataset.look, NM = { pine:["Red","Pine"], night:["Red","Navy"], wine:["Red","Wine"] }[lk];
+    if (NM) { document.querySelectorAll("[data-xmas-cor]").forEach(function(el){ el.textContent = NM[0]; }); document.querySelectorAll("[data-xmas-cap]").forEach(function(el){ el.textContent = NM[1]; }); }
     var sn = document.createElement("div"); sn.id = "snow"; sn.setAttribute("aria-hidden", "true");
     for (var k = 0; k < 26; k++) { var f = document.createElement("i"), sz = 3 + Math.random() * 5;
       f.style.cssText = "--x:" + (Math.random() * 100).toFixed(1) + "%;--s:" + sz.toFixed(1) + "px;--d:" + (9 + Math.random() * 10).toFixed(1) + "s;--dl:-" + (Math.random() * 18).toFixed(1) + "s;--sw:" + (Math.random() * 60 - 30).toFixed(0) + "px;opacity:" + (0.5 + Math.random() * 0.45).toFixed(2);
