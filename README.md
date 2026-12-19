@@ -1,4 +1,4 @@
-# Time Capsule
+# Giftora
 
 Write a message, add a photo, a voice note or a short video, tuck in some USDC, pick the day it opens and share a link. Nobody can open it before that day, not even you.
 
