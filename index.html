@@ -32,11 +32,12 @@ svg{flex:none}
 
 /* ---------- top bar ---------- */
 .bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -16px;padding:12px 16px;transition:box-shadow .2s}
+.bar .pill{white-space:nowrap}
 .bar.scrolled{background:var(--blue);box-shadow:0 2px 0 var(--ink)}
-.logo{display:flex;align-items:center;gap:10px;color:var(--paper);text-decoration:none;font:400 19px "Archivo Black",sans-serif;text-shadow:2px 2px 0 var(--ink)}
+.logo{white-space:nowrap;display:flex;align-items:center;gap:10px;color:var(--paper);text-decoration:none;font:400 19px "Archivo Black",sans-serif;text-shadow:2px 2px 0 var(--ink)}
 .mark{width:36px;height:36px;border-radius:12px;background:var(--yel);border:var(--bd);box-shadow:var(--sh);display:grid;place-items:center}
 .mark svg{width:16px;height:16px;stroke:var(--ink)}
-.lvl{display:inline-flex;align-items:center;margin-right:10px;padding:6px 10px;border:var(--bd);border-radius:14px;box-shadow:var(--sh);background:var(--mint);color:var(--ink);font:700 13px "Space Grotesk",sans-serif}
+.lvl{white-space:nowrap;display:inline-flex;align-items:center;margin-right:10px;padding:6px 10px;border:var(--bd);border-radius:14px;box-shadow:var(--sh);background:var(--mint);color:var(--ink);font:700 13px "Space Grotesk",sans-serif}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--mint);border:2px solid var(--ink)}
 
 /* ---------- buttons ---------- */
@@ -287,7 +288,8 @@ body.inapp footer{display:none}
 @keyframes pop{40%{transform:scale(1.18)}}
 .chain{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;background:var(--lb);border:var(--bd);border-radius:10px;font:700 12px "Space Grotesk",sans-serif}
 .chain i{width:10px;height:10px;border-radius:50%;background:var(--blue);border:2px solid var(--ink)}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;
+.tabbar{display:none}
+body.inapp .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;
   padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--paper);border:var(--bd);border-bottom:0;border-radius:var(--r2) var(--r2) 0 0;box-shadow:0 -2px 0 var(--ink)}
 .tabbar button{min-height:52px;display:grid;justify-items:center;gap:3px;padding:4px 0;border:0;background:none;color:var(--soft);font:700 11px "Space Grotesk",sans-serif;cursor:pointer}
 .tabbar svg{width:22px;height:22px}
@@ -296,7 +298,7 @@ body.inapp footer{display:none}
 .tabbar .mid span{width:52px;height:52px;margin-top:-26px;display:grid;place-items:center;background:var(--yel);color:var(--ink);border:var(--bd);border-radius:var(--r);box-shadow:var(--sh);transition:transform .12s,box-shadow .12s}
 .tabbar .mid:active span{transform:translate(4px,4px);box-shadow:none}
 .tabbar .mid span svg{width:24px;height:24px;stroke-width:2.6}
-.panel:not([hidden]){animation:enter .35s cubic-bezier(.2,.8,.2,1) both}
+.panel:not([hidden]){animation:fadein .3s ease-out both}
 
 /* ---------- game layer ---------- */
 .xpcard{margin-bottom:14px;padding:18px}
@@ -340,12 +342,15 @@ body.inapp footer{display:none}
 
 /* ---------- motion ---------- */
 .enter{animation:enter .45s cubic-bezier(.2,.8,.2,1) both}
+.viewin{animation:fadein .3s ease-out both}
+@keyframes fadein{from{opacity:0}}
 @keyframes enter{from{opacity:0;transform:translateY(14px)}}
 .rise{animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 60ms)}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 .skel{height:92px;border:var(--bd);border-radius:var(--r2);background:linear-gradient(100deg,var(--lb) 30%,var(--paper) 50%,var(--lb) 70%);background-size:250% 100%;animation:shimmer 1.3s linear infinite}
 @keyframes shimmer{to{background-position:-150% 0}}
 .split-line{display:block;overflow:hidden}
+@media(max-width:520px){body.inapp .logo [data-name]{display:none}.bar .pill{min-height:44px;padding:0 14px;font-size:14px}.lvl{padding:5px 8px;margin-right:8px}}
 @media(min-width:700px){.why{grid-template-columns:repeat(3,minmax(0,1fr))}.scrim{align-items:center}.sheet{border-radius:var(--r2);border-bottom:var(--bd)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
@@ -530,14 +535,15 @@ body.inapp footer{display:none}
       </div>
     </div>
 
-    <nav class="tabbar" aria-label="Sections">
+  </section>
+
+  <nav class="tabbar" aria-label="Sections">
       <button type="button" data-tab="home" aria-current="page"><svg  xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> </svg>Home</button>
       <button type="button" data-tab="sent"><svg  xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /> <path d="m21.854 2.147-10.94 10.939" /> </svg>Sent</button>
       <button type="button" data-tab="create" class="mid" aria-label="New message"><span><svg  xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="M12 5v14" /> </svg></span></button>
       <button type="button" data-tab="received"><svg  xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /> </svg>Received</button>
       <button type="button" data-tab="profile"><svg  xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="8" r="5" /> <path d="M20 21a8 8 0 0 0-16 0" /> </svg>Profile</button>
     </nav>
-  </section>
 
   <section class="screen" id="sealed" hidden>
     <div class="stage"><div class="env open nos" id="sealEnv">
@@ -705,7 +711,7 @@ const usd = v => Number(V.formatUnits(v, 6)).toLocaleString(undefined, {maximumF
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const bytesToB64u = b => { let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); };
 const b64uToBytes = s => Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
-function view(id){ for (const s of ["landing","app","sealed","open"]) { $(s).hidden = s !== id; if (s === id) { $(s).classList.remove("enter"); void $(s).offsetWidth; $(s).classList.add("enter"); } } if (id !== "app") document.body.classList.remove("inapp"); scrollTo(0,0); if (window.__lenis) window.__lenis.scrollTo(0, { immediate:true }); }
+function view(id){ for (const s of ["landing","app","sealed","open"]) { $(s).hidden = s !== id; if (s === id) { $(s).classList.remove("viewin"); void $(s).offsetWidth; $(s).classList.add("viewin"); } } if (id !== "app") document.body.classList.remove("inapp"); scrollTo(0,0); if (window.__lenis) window.__lenis.scrollTo(0, { immediate:true }); }
 
 // ===== sealing: a random key encrypts everything (AES-GCM); drand timelock locks the key =====
 const offlineClient = { options:{}, chain(){ return { baseUrl:DRAND[0], info: async()=>V.defaultChainInfo }; } };
@@ -1531,7 +1537,7 @@ function saveRecv(addr, id, info){ const r = jget("tc-recv", {}); const k = capK
 const capLink = (addr, id, key) => location.origin + location.pathname + "#b=" + addr + "-" + id + (key ? "." + key : "");
 const signedIn = () => !!wallet.address;
 
-function moveComposer(toApp){ (toApp ? $("tab-create") : $("write")).appendChild($("composer")); }
+function moveComposer(toApp){ const c = $("composer"); (toApp ? $("tab-create") : $("write")).appendChild(c); c.style.opacity = ""; c.style.transform = ""; c.style.visibility = ""; try { window.Motion && window.Motion.ScrollTrigger.refresh(); } catch (e) {} }
 let receiptPoll = 0;
 function watchReceipts(){
   clearInterval(receiptPoll);
@@ -1719,11 +1725,10 @@ async function restore(){
   } catch (e) {}
 }
 
-// ===== motion (GSAP + Lenis), optional =====
+// ===== motion (GSAP), optional =====
 function initMotion(){
   const M = window.Motion; if (!M || reduced) return;
-  const { gsap, ScrollTrigger, SplitText, Lenis } = M;
-  try { const lenis = new Lenis({ autoRaf:true }); window.__lenis = lenis; lenis.on("scroll", ScrollTrigger.update); } catch (e) {}
+  const { gsap, ScrollTrigger, SplitText } = M;
   const heroIn = () => {
     try { const split = new SplitText(".hero h1", { type:"lines", mask:"lines" }); gsap.from(split.lines, { yPercent:110, duration:1.1, ease:"expo.out", stagger:.09 }); } catch (e) {}
     gsap.from(".hero p, .hero .ctas, .hero .trust", { y:14, opacity:0, duration:.9, ease:"power3.out", stagger:.07, delay:.3 });
@@ -1732,7 +1737,7 @@ function initMotion(){
     gsap.from(".sticker", { scale:0, rotation:-20, duration:.6, ease:"back.out(2.2)", stagger:.08, delay:.6 });
   };
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(heroIn);
-  gsap.utils.toArray(".sec > h2, .steps li, #ideas .chip, #composer, .why div, .cta").forEach((el, i) =>
+  gsap.utils.toArray(".sec > h2, .steps li, #ideas .chip, .why div, .cta").forEach((el, i) =>
     gsap.from(el, { y:26, opacity:0, duration:.9, ease:"power3.out", delay: el.classList.contains("chip") ? (i % 6) * .04 : 0, scrollTrigger:{ trigger:el, start:"top 90%", once:true } }));
 }
 initMotion();
