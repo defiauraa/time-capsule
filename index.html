@@ -599,6 +599,14 @@ body.inapp .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:6
 .screen .stage,.pv-box .stage{isolation:isolate}
 .screen .stage::before{content:"";position:absolute;z-index:-1;left:50%;top:56%;width:128%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgb(255 248 232/.22) 0 58%,transparent 59%),radial-gradient(circle,rgb(255 248 232/.12) 0 70%,transparent 71%)}
 .count b{font-size:clamp(22px,7.4vw,40px)}
+.wz-nav{flex-wrap:wrap}
+.wz-nav #seal{margin-left:auto}
+@media(max-width:560px){
+  .wz-nav .pill{min-width:0;flex:1}
+  .wz-nav .spacer{display:none}
+  .wz-nav #seal{flex:1 1 100%;order:-1}
+  .wz-nav #wzEdit{flex:1 1 100%}
+}
 
 </style>
 </head>
@@ -1174,6 +1182,8 @@ const contract = () => DEFAULT_CONTRACT || store.get("tc-contract-base");
 const usd = v => Number(V.formatUnits(v, 6)).toLocaleString(undefined, {maximumFractionDigits:2});
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const bytesToB64u = b => { let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); };
+const armorToLink = a => a.replace(/-----(BEGIN|END) AGE ENCRYPTED FILE-----/g, "").replace(/\s+/g, "").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const linkToArmor = k => { let b = k.replace(/-/g, "+").replace(/_/g, "/"); while (b.length % 4) b += "="; return "-----BEGIN AGE ENCRYPTED FILE-----\n" + b.match(/.{1,64}/g).join("\n") + "\n-----END AGE ENCRYPTED FILE-----\n"; };
 const b64uToBytes = s => Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
 function view(id){ for (const s of ["landing","app","sealed","open"]) { $(s).hidden = s !== id; if (s === id) { $(s).classList.remove("viewin"); void $(s).offsetWidth; $(s).classList.add("viewin"); } } if (id !== "app") document.body.classList.remove("inapp"); scrollTo(0,0); if (window.__lenis) window.__lenis.scrollTo(0, { immediate:true }); }
 
@@ -1280,7 +1290,7 @@ function wzGo(n){
   for (const el of document.querySelectorAll(".wz-step")) el.hidden = Number(el.dataset.step) !== wzStep;
   [...$("wzBar").children].forEach((b, i) => b.className = i + 1 < wzStep ? "done" : i + 1 === wzStep ? "now" : "");
   $("wzCount").textContent = "Step " + wzStep + " of 5";
-  $("wzBack").hidden = wzStep === 1; $("wzNext").hidden = wzStep === 5; $("seal").hidden = wzStep !== 5; $("wzEdit").hidden = wzStep !== 5;
+  $("wzBack").hidden = wzStep === 1 || wzStep === 5; $("wzNext").hidden = wzStep === 5; $("seal").hidden = wzStep !== 5; $("wzEdit").hidden = wzStep !== 5;
   if (wzStep === 5) paintPreview();
   const msg = document.querySelector(".wz-step:not([hidden]) .msg"); if (!msg && $("sealMsg").className.includes("bad")) sayMedia("");
 }
@@ -1297,7 +1307,7 @@ function paintPreview(){
 function setStage(n){ const st = $("stages"); st.hidden = n < 0; [...st.children].forEach((li, i) => li.className = i < n ? "done" : i === n ? (n === 4 ? "done" : "now") : ""); }
 $("wzNext").addEventListener("click", () => { if (wzCheck(wzStep)) { wzGo(wzStep + 1); $("composer").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block:"start" }); } });
 $("wzBack").addEventListener("click", () => wzGo(wzStep - 1));
-$("wzEdit").addEventListener("click", () => wzGo(1));
+$("wzEdit").addEventListener("click", () => wzGo(4));
 
 // ===== navigation, legal, hero clock =====
 function menu(open){ $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", String(open)); }
@@ -1581,7 +1591,7 @@ $("form").addEventListener("submit", async e => {
   if (isNaN(t) || t < now() + 60) return bad("Pick a time at least a minute from now.");
   if (gift === null) return bad("Check the USDC amount, like 5 or 2.50.");
   if (!base && (used() || gift > 0n)) return bad("Photos, voice, video and USDC need “On Base”.");
-  if (base && online && !contract()) return bad("Do the one-time set-up at the bottom of this page first.");
+  if (base && online && !contract()) { msg.className = "msg"; msg.innerHTML = `Giftora needs a one-time set-up on Base before the first gift can be locked. It takes one tap in your wallet and a little ETH for the fee. <button class="pill dark sm" id="setupNow" type="button" style="margin-top:10px;width:100%">Set up Giftora now</button>`; $("setupNow").onclick = runSetupHere; return; }
   const round = roundFor(t);
   const content = { text, to:$("toName").value.trim().slice(0,40), from:$("fromName").value.trim().slice(0,40), sealedAt:Math.floor(now()), wrap:wrapStyle, media:{...media} };
   $("seal").disabled = true; $("wzBack").disabled = true; $("wzEdit").disabled = true; $("seal").innerHTML = '<span class="spin"></span> Locking'; setStage(base && online ? 0 : -1); msg.textContent = base && online ? "" : "Locking it with drand…";
@@ -1589,7 +1599,7 @@ $("form").addEventListener("submit", async e => {
     const { sealedKey, blob } = await sealAll(content, round);
     let link = "", facts = "";
     if (!base) {
-      link = giftBase() + "#m=" + round + "." + bytesToB64u(enc.encode(sealedKey)) + "." + bytesToB64u(blob);
+      link = giftBase() + "#m2=" + round + "." + armorToLink(sealedKey) + "." + bytesToB64u(blob);
       facts = "Kept inside the link. Anyone with it can open it on the day, and nobody before.";
     } else if (online) {
       const r = await saveOnBase(sealedKey, blob, round, gift, s => msg.textContent = s, content.to);
@@ -1687,7 +1697,7 @@ $("copy").addEventListener("click", async () => {
 });
 $("peekBefore").addEventListener("click", () => { if (!last) return; stopTimers(); showOpen({ round:last.round, gift:{ amount:last.gift, settled:false }, preview:last.content, facts:"This is what they see until the day." }); });
 $("peekOn").addEventListener("click", () => { if (!last) return; stopTimers(); showOpen({ round:last.round, gift:{ amount:last.gift, settled:false }, preview:last.content, previewOpen:true, facts:"A preview of the day it opens." }); });
-const home = quiet => { stopTimers(); if (/^#[mb]=/.test(location.hash)) history.replaceState(null, "", location.pathname); if (!quiet) view("landing"); };
+const home = quiet => { stopTimers(); if (/^#(m2?|b)=/.test(location.hash)) history.replaceState(null, "", location.pathname); if (!quiet) view("landing"); };
 $("again").addEventListener("click", () => { if (signedIn()) { home(true); enterApp("create"); } else { home(); $("write").scrollIntoView(); } });
 $("mine").addEventListener("click", () => { if (signedIn()) { home(true); enterApp(app.tab === "create" ? "home" : app.tab); } else { home(); $("write").scrollIntoView(); } });
 $("home").addEventListener("click", e => { e.preventDefault(); if (signedIn()) { home(true); enterApp("home"); } else home(); });
@@ -1831,12 +1841,17 @@ $("reclaimBtn").addEventListener("click", async () => {
 });
 
 async function openFromHash(){
-  const h = location.hash.slice(1);
+  let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (e) {}
+  h = h.replace(/\s+/g, "");
+  let why = "broken";
   try {
-    if (h.startsWith("m=")) {
-      const [r, k, b] = h.slice(2).split(".");
+    if (h.startsWith("m2=") || h.startsWith("m=")) {
+      const clean = x => (x || "").replace(/[^A-Za-z0-9_-]/g, "");
+      const v2 = h.startsWith("m2="), [r, k0, b0] = h.slice(v2 ? 3 : 2).split("."), k = clean(k0), b = clean(b0);
+      why = "cut";
       const round = Number(r); if (!Number.isInteger(round) || round < 1 || !k || !b) throw 0;
-      const sealedKey = dec.decode(b64uToBytes(k)), blob = b64uToBytes(b);
+      const sealedKey = v2 ? linkToArmor(k) : dec.decode(b64uToBytes(k)), blob = b64uToBytes(b);
+      if (!/^-----BEGIN AGE ENCRYPTED FILE-----/.test(sealedKey) || !/-----END AGE ENCRYPTED FILE-----\s*$/.test(sealedKey)) throw 0;
       showOpen({ round, load: () => openAll(sealedKey, blob), facts:"This message travels inside its link." });
       return true;
     }
@@ -1846,7 +1861,9 @@ async function openFromHash(){
       if (!/^0x[0-9a-fA-F]{40}$/.test(addr) || !/^\d+$/.test(id) || (key && !/^[0-9a-fA-F]{64}$/.test(key))) throw 0;
       view("open"); $("openTitle").textContent = "One moment…"; $("openWhen").textContent = "Fetching it from Base."; $("openCount").hidden = true; $("giftCard").hidden = true;
       const c = new V.Contract(addr, ABI, new V.JsonRpcProvider(RPC, CHAIN_ID, { staticNetwork:true }));
+      why = "missing";
       const g = await c.get(id);
+      why = "broken";
       const load = async () => {
         if (Number(g.chunksAdded) < Number(g.totalChunks)) throw new Error("incomplete");
         const blocks = [...new Set((await c.chunkBlocks(id)).map(Number))];
@@ -1867,8 +1884,11 @@ async function openFromHash(){
       return true;
     }
   } catch (e) {
-    view("open"); $("openTitle").textContent = "Hmm."; $("openWhen").textContent = ""; $("openCount").hidden = true; $("giftCard").hidden = true;
-    $("openMsg").className = "msg bad"; $("openMsg").textContent = "This link looks broken, or the message wasn't found. Ask the sender to copy it again.";
+    view("open"); $("openTitle").textContent = "We couldn't open this one."; $("openWhen").textContent = ""; $("openCount").hidden = true; $("giftCard").hidden = true;
+    $("openMsg").className = "msg bad";
+    $("openMsg").textContent = why === "cut" ? "Part of this link is missing. Gift links are long, and some apps cut them off. Ask the sender to send the whole link again, or to save the gift on Base for a shorter link."
+      : why === "missing" ? "We couldn't find this gift on Base. It may have been made on an older test version of Giftora, or the link was copied wrong. Ask the sender to check it."
+      : "This link looks broken. Ask the sender to copy it again.";
     return true;
   }
   return false;
@@ -1892,6 +1912,20 @@ $("deploy").addEventListener("click", async () => {
   } catch (e) { m.className = "msg bad"; m.textContent = friendly(e); }
   finally { $("deploy").disabled = false; }
 });
+async function runSetupHere(){
+  const b = $("setupNow"), m = $("sealMsg"); if (b) { b.disabled = true; b.innerHTML = '<span class="spin"></span> Setting up'; }
+  try {
+    const signer = await askConnect("Connect a wallet with a little ETH on Base to set up Giftora.");
+    m.className = "msg"; m.textContent = "Confirm the set-up in your wallet…";
+    const data = BYTECODE + V.AbiCoder.defaultAbiCoder().encode(["address"], [USDC]).slice(2);
+    const tx = await signer.sendTransaction({ data });
+    m.textContent = "Setting up on Base…";
+    const rc = await tx.wait();
+    store.set("tc-contract-base", rc.contractAddress); refreshBase();
+    m.className = "msg ok"; m.innerHTML = `All set. Tap Lock and send to lock your gift.<br><small>Contract: <code>${esc(rc.contractAddress)}</code></small> <button class="pill light sm" id="copyContract2" type="button" style="margin-top:8px">Copy address</button>`;
+    $("copyContract2").onclick = () => navigator.clipboard.writeText(rc.contractAddress).then(() => toast("Address copied"), () => {});
+  } catch (e) { m.className = "msg bad"; m.textContent = friendly(e); if (b) { b.disabled = false; b.textContent = "Set up Giftora now"; } }
+}
 $("addrSave").addEventListener("click", () => {
   const a = $("addrIn").value.trim(), m = $("setupMsg");
   if (!/^0x[0-9a-fA-F]{40}$/.test(a)) { m.className = "msg bad"; m.textContent = "That doesn't look like a contract address."; return; }
@@ -2318,7 +2352,7 @@ async function probe(){
   if (online) {
     await restore();
     if (!(await openFromHash()) && signedIn()) enterApp("home");
-    addEventListener("hashchange", () => { if (/^#[mb]=/.test(location.hash)) { stopTimers(); openFromHash(); } });
+    addEventListener("hashchange", () => { if (/^#(m2?|b)=/.test(location.hash)) { stopTimers(); openFromHash(); } });
   }
 })();
 }
