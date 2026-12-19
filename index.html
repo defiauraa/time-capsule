@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1652F0">
+<title>Time Capsule</title>
+<meta name="claude:search" content="Time Capsule is a message you can't open early: write a note, add a photo, a voice note or a short video, tuck in some USDC, pick the day it opens and share a link. Everything is sealed with timelock encryption and kept on the Base blockchain test network, and the gift can be claimed from that day. Bold cobalt-blue page with a pink envelope and a red wax seal that stamps shut and breaks open with confetti, plus a live countdown and wallet sign-in.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================
+   Time Capsule design system
+   Playful modern Web3 + neo-brutalism. Only these colours.
+   ========================================================== */
+:root{
+  --blue:#1652F0;--yel:#FFE45C;--mint:#79EAC0;--cor:#FF725E;--lav:#BCA7FF;--ink:#171717;--paper:#FFFDF5;--lb:#DCE7FF;
+  --soft:#4b4b55;--bd:2px solid #171717;--sh:4px 4px 0 #171717;--r:16px;--r2:20px;
+  color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--blue);color:var(--paper);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,h3{margin:0;line-height:1}
+h1,h2{font-family:"Archivo Black",sans-serif;font-weight:400;letter-spacing:-.02em}
+h3{font-family:"Space Grotesk",sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+a{color:inherit}code{overflow-wrap:anywhere;font-size:13px}
+[hidden]{display:none!important}
+.wrap{max-width:620px;margin:0 auto;padding:0 16px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+svg{flex:none}
+
+/* ---------- top bar ---------- */
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -16px;padding:12px 16px;transition:box-shadow .2s}
+.bar.scrolled{background:var(--blue);box-shadow:0 2px 0 var(--ink)}
+.logo{display:flex;align-items:center;gap:10px;color:var(--paper);text-decoration:none;font:400 19px "Archivo Black",sans-serif;text-shadow:2px 2px 0 var(--ink)}
+.mark{width:36px;height:36px;border-radius:12px;background:var(--yel);border:var(--bd);box-shadow:var(--sh);display:grid;place-items:center}
+.mark svg{width:16px;height:16px;stroke:var(--ink)}
+.lvl{display:inline-flex;align-items:center;margin-right:10px;padding:6px 10px;border:var(--bd);border-radius:14px;box-shadow:var(--sh);background:var(--mint);color:var(--ink);font:700 13px "Space Grotesk",sans-serif}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--mint);border:2px solid var(--ink)}
+
+/* ---------- buttons ---------- */
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border:var(--bd);border-radius:var(--r);box-shadow:var(--sh);
+  font:700 16px "Space Grotesk",sans-serif;text-decoration:none;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.pill svg{width:18px;height:18px}
+.pill:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.pill:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.pill.pink{background:var(--yel);color:var(--ink)}
+.pill.light,.pill.ghost{background:var(--paper);color:var(--ink)}
+.pill.dark{background:var(--ink);color:var(--paper);box-shadow:4px 4px 0 var(--yel)}
+.pill.dark:hover{box-shadow:5px 5px 0 var(--yel)}
+.pill.dark:active{box-shadow:0 0 0 var(--yel)}
+.pill.big{min-height:58px;font-size:17px;border-radius:var(--r2);padding:0 26px}
+.pill[disabled]{opacity:.65;cursor:wait}
+.wide{width:100%;margin-top:20px}
+.addfunds{border:0;background:none;color:var(--ink);font:700 14px "Space Grotesk",sans-serif;text-decoration:underline;cursor:pointer;padding:6px 0;min-height:40px}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- notices ---------- */
+.note{background:var(--yel);color:var(--ink);border:var(--bd);border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px;font-size:14px;margin:4px 0 10px}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:60;padding:12px 18px;white-space:nowrap;
+  background:var(--yel);color:var(--ink);border:var(--bd);border-radius:14px;box-shadow:var(--sh);font:700 14px "Space Grotesk",sans-serif;opacity:0;pointer-events:none;transition:opacity .2s,transform .3s cubic-bezier(.2,.9,.3,1.3)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.msg{margin:10px 0 0;font-size:15px;font-weight:600}
+.msg.bad{color:var(--ink);background:var(--cor);border:var(--bd);border-radius:12px;padding:8px 12px}
+.msg.ok{color:var(--ink);background:var(--mint);border:var(--bd);border-radius:12px;padding:8px 12px}
+.small{color:var(--soft);font-size:13px;margin:6px 0 0}
+.facts{color:var(--soft);font-size:14px;margin:14px 0 0}
+
+/* ---------- hero ---------- */
+.hero{padding:26px 0 8px}
+.hero h1{font-size:clamp(44px,13vw,78px);line-height:.95;text-shadow:4px 4px 0 var(--ink)}
+.hero h1 em,.hero h1 span{color:var(--yel);font-style:normal}
+.hero p{font-size:18px;max-width:30em;margin:16px 0 20px;font-weight:500}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.stickers{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.sticker{padding:6px 12px;border:var(--bd);border-radius:14px;box-shadow:var(--sh);background:var(--paper);color:var(--ink);font:700 13px "Space Grotesk",sans-serif}
+.sticker:nth-child(1){transform:rotate(-3deg)}
+.sticker:nth-child(2){transform:rotate(2deg);background:var(--mint)}
+.sticker:nth-child(3){transform:rotate(-1.5deg);background:var(--lav)}
+.hint{text-align:center;font-weight:700;font-size:15px;margin:14px 0 0;text-shadow:2px 2px 0 var(--ink)}
+
+/* ---------- gift box (the "env" parts) ---------- */
+.stage{position:relative;max-width:330px;margin:34px auto 10px}
+.env{position:relative;width:100%;aspect-ratio:1/1.02}
+.env .back{position:absolute;top:32%;bottom:0;left:4%;right:4%;border-radius:12px;background:var(--ink);border:var(--bd)}
+.env .letter{position:absolute;top:30%;left:12%;right:12%;height:60%;z-index:1;padding:9% 10%;border:var(--bd);border-radius:10px;background:var(--paper);color:var(--ink);font-size:12px;transition:transform .6s cubic-bezier(.3,.7,.2,1)}
+.env .letter i{display:block;height:7px;border-radius:4px;background:var(--lb);margin:0 0 9px}
+.env .letter i:nth-child(2){width:86%}.env .letter i:nth-child(3){width:70%}.env .letter i:nth-child(4){width:40%}
+.ribbon{background:linear-gradient(90deg,transparent calc(43% - 2px),var(--ink) calc(43% - 2px),var(--ink) 43%,var(--yel) 43%,var(--yel) 57%,var(--ink) 57%,var(--ink) calc(57% + 2px),transparent calc(57% + 2px)),var(--cor)}
+.env .front{position:absolute;top:32%;bottom:0;left:4%;right:4%;z-index:2;border:var(--bd);border-radius:12px;box-shadow:var(--sh);
+  background:linear-gradient(90deg,transparent calc(43% - 2px),var(--ink) calc(43% - 2px),var(--ink) 43%,var(--yel) 43%,var(--yel) 57%,var(--ink) 57%,var(--ink) calc(57% + 2px),transparent calc(57% + 2px)),var(--cor)}
+.env .flap{position:absolute;top:19%;left:0;right:0;height:16%;z-index:3;border:var(--bd);border-radius:12px;box-shadow:var(--sh);transform-origin:50% 100%;transition:transform .6s cubic-bezier(.3,1.4,.4,1);
+  background:linear-gradient(90deg,transparent calc(43% - 2px),var(--ink) calc(43% - 2px),var(--ink) 43%,var(--yel) 43%,var(--yel) 57%,var(--ink) 57%,var(--ink) calc(57% + 2px),transparent calc(57% + 2px)),var(--cor)}
+.env .to{position:absolute;left:-4%;bottom:10%;z-index:5;padding:8px 12px 8px 20px;transform:rotate(-7deg);background:var(--paper);color:var(--ink);border:var(--bd);border-radius:8px 14px 14px 8px;box-shadow:var(--sh);font-size:11px;font-weight:600;line-height:1.3}
+.env .to::before{content:"";position:absolute;left:7px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--ink)}
+.env .to b{display:block;font:400 16px "Archivo Black",sans-serif}
+.env .stamp{position:absolute;right:-2%;bottom:-3%;z-index:5;padding:6px 10px;transform:rotate(5deg);background:var(--mint);color:var(--ink);border:var(--bd);border-radius:10px;box-shadow:var(--sh);font:700 11px "Space Grotesk",sans-serif;text-align:center;line-height:1.2}
+.env .gift{position:absolute;right:-4%;top:28%;z-index:6;padding:7px 12px;transform:rotate(9deg);background:var(--yel);color:var(--ink);border:var(--bd);border-radius:999px;box-shadow:var(--sh);font:700 12px "Space Grotesk",sans-serif}
+/* the bow */
+.seal{position:absolute;left:50%;top:25%;width:46%;aspect-ratio:2/1;transform:translate(-50%,-50%);z-index:4;border:0;padding:0;background:none;cursor:pointer;transition:transform .3s,opacity .3s}
+.seal .half{position:absolute;top:0;bottom:0;width:52%;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--yel);border:var(--bd);box-shadow:3px 3px 0 var(--ink);transition:transform .7s cubic-bezier(.3,.6,.3,1),opacity .7s}
+.seal .half::after{content:"";position:absolute;inset:30%;border-radius:50%;border:2px solid var(--ink);opacity:.35}
+.seal .l{left:0;transform-origin:100% 70%;transform:rotate(-18deg)}
+.seal .r{right:0;transform-origin:0 70%;transform:rotate(18deg)}
+.seal::after{content:"";position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;transform:translate(-50%,-40%);border-radius:8px;background:var(--yel);border:var(--bd);transition:opacity .3s}
+/* box states */
+.env.nos .seal{opacity:0}
+.env.open .flap{transform:translate(-14%,-120%) rotate(-24deg)}
+.env.open .seal{opacity:0;transform:translate(-50%,-50%) scale(1.6) rotate(-10deg);pointer-events:none}
+.env.open .letter{transform:translateY(-62%)}
+.env.closed .letter{transform:none}
+.env.stamping .seal{animation:stamp .5s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes stamp{0%{opacity:0;transform:translate(-50%,-50%) scale(2.2)}70%{opacity:1;transform:translate(-50%,-50%) scale(.92)}100%{transform:translate(-50%,-50%) scale(1)}}
+.env.shake{animation:boxshake .5s}
+@keyframes boxshake{20%,60%{transform:rotate(-4deg)}40%,80%{transform:rotate(4deg)}}
+.env.ready .seal .half{animation:wiggle 1.2s ease-in-out infinite}
+@keyframes wiggle{0%,100%{rotate:0deg}25%{rotate:-6deg}75%{rotate:6deg}}
+.env.broken .seal .l{transform:translate(-80%,-60%) rotate(-80deg);opacity:0}
+.env.broken .seal .r{transform:translate(80%,-60%) rotate(80deg);opacity:0}
+.env.broken .seal::after{opacity:0}
+.env.broken .flap{transform:translate(18%,-150%) rotate(28deg);transition-delay:.15s}
+.env.broken .letter{transform:translateY(-66%) rotate(-2deg);transition-delay:.45s}
+.bubble{position:absolute;left:50%;top:-6px;z-index:7;transform:translate(-50%,-100%);padding:8px 14px;white-space:nowrap;background:var(--ink);color:var(--yel);border:var(--bd);border-radius:12px;box-shadow:4px 4px 0 var(--yel);font:700 14px "Space Grotesk",sans-serif;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.bubble.on{opacity:1;transform:translate(-50%,-112%)}
+
+/* ---------- landing sections ---------- */
+.sec{padding:52px 0 6px}
+.sec>h2{font-size:clamp(32px,9vw,50px);margin-bottom:22px;text-shadow:4px 4px 0 var(--ink)}
+.sec>h2 span{color:var(--yel)}
+.steps{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;padding:16px;background:var(--paper);color:var(--ink);border:var(--bd);border-radius:var(--r2);box-shadow:var(--sh)}
+.steps .n{grid-row:span 2;width:46px;height:46px;display:grid;place-items:center;border:var(--bd);border-radius:14px;box-shadow:var(--sh);background:var(--yel);font:400 20px "Archivo Black",sans-serif;transform:rotate(-4deg)}
+.steps li:nth-child(2) .n{background:var(--mint);transform:rotate(3deg)}
+.steps li:nth-child(3) .n{background:var(--lav);transform:rotate(-2deg)}
+.steps h3{font-size:18px}.steps p{margin:0;color:var(--soft);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:46px;padding:10px 16px;border:var(--bd);border-radius:14px;box-shadow:var(--sh);background:var(--paper);color:var(--ink);font:700 14px "Space Grotesk",sans-serif;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.chip:nth-child(3n+2){background:var(--yel)}.chip:nth-child(3n){background:var(--lb)}.chip:nth-child(4n){background:var(--lav)}
+.chip:active{transform:translate(4px,4px);box-shadow:none}
+.why{display:grid;gap:12px}
+.why div{padding:20px;color:var(--ink);border:var(--bd);border-radius:var(--r2);box-shadow:var(--sh)}
+.why div:nth-child(1){background:var(--yel)}.why div:nth-child(2){background:var(--mint)}.why div:nth-child(3){background:var(--lav)}
+.why h3{font-size:17px;margin-bottom:6px}.why p{margin:0;font-size:15px}
+.cta{margin:44px 0 0;padding:34px 22px;text-align:center;background:var(--yel);color:var(--ink);border:var(--bd);border-radius:var(--r2);box-shadow:var(--sh)}
+.cta h2{font-size:clamp(32px,9vw,50px)}
+.cta p{margin:10px 0 20px}
+footer{display:grid;gap:14px;padding:34px 0 30px;margin-top:50px;border-top:2px solid var(--ink)}
+footer .links{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px}
+footer small{opacity:.85}
+
+/* ---------- cards & forms ---------- */
+.card{position:relative;overflow:hidden;padding:22px;background:var(--paper);color:var(--ink);border:var(--bd);border-radius:var(--r2);box-shadow:var(--sh)}
+.card h2{font-size:30px}
+.card .sub{color:var(--soft);margin:6px 0 0}
+#composer{padding-top:32px}
+#composer::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;background:var(--yel);border-bottom:var(--bd)}
+label.f,.f{display:block;margin:20px 0 8px;color:var(--ink);font:700 13px "Space Grotesk",sans-serif;text-transform:uppercase;letter-spacing:.05em}
+textarea,input[type=text],input[type=datetime-local],input[inputmode=decimal]{width:100%;padding:13px 14px;background:#fff;color:var(--ink);border:var(--bd);border-radius:14px;font:16px/1.45 "Space Grotesk",sans-serif}
+textarea{min-height:150px;resize:vertical}
+textarea:focus,input:focus{outline:none;box-shadow:var(--sh)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:44px;padding:9px 14px;background:var(--paper);color:var(--ink);border:var(--bd);border-radius:14px;box-shadow:3px 3px 0 var(--ink);font:700 14px "Space Grotesk",sans-serif;cursor:pointer;transition:transform .1s,box-shadow .1s}
+.seg button[aria-pressed=true]{background:var(--yel);box-shadow:none;transform:translate(3px,3px)}
+.where{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:13px;background:var(--paper);border:var(--bd);border-radius:var(--r);box-shadow:var(--sh);cursor:pointer}
+.opt:has(input:checked){background:var(--mint)}
+.opt input{margin-top:3px;width:20px;height:20px;flex:none;accent-color:var(--ink)}
+.opt b{display:block}.opt span{color:var(--soft);font-size:14px}
+.adds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.add{min-height:80px;display:grid;place-items:center;gap:6px;padding:8px;background:var(--lb);color:var(--ink);border:2px dashed var(--ink);border-radius:var(--r);font:700 14px "Space Grotesk",sans-serif;cursor:pointer}
+.add svg{width:22px;height:22px}
+.add.on{background:var(--mint);border-style:solid;box-shadow:var(--sh)}
+.items{display:grid;gap:8px;margin-top:10px}
+.item{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--lb);border:var(--bd);border-radius:14px}
+.item img,.item video{width:52px;height:52px;object-fit:cover;flex:none;border:var(--bd);border-radius:10px;background:var(--ink)}
+.item .ic{width:52px;height:52px;flex:none;display:grid;place-items:center;background:var(--yel);border:var(--bd);border-radius:10px;color:var(--ink)}
+.item div{flex:1;font-size:14px}.item b{display:block}
+.item button{width:44px;height:44px;flex:none;border:0;background:transparent;color:var(--ink);font-size:22px;cursor:pointer}
+.rec{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px;background:var(--lb);border:var(--bd);border-radius:var(--r)}
+.rec video{width:96px;height:72px;flex:none;object-fit:cover;border:var(--bd);border-radius:10px;background:var(--ink)}
+.rec .live{width:12px;height:12px;flex:none;border-radius:50%;background:var(--cor);border:2px solid var(--ink)}
+.rec div{flex:1;font-weight:700}
+.meter{height:16px;margin-top:12px;overflow:hidden;background:var(--paper);border:var(--bd);border-radius:10px}
+.meter i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.giftrow{display:flex;gap:8px;align-items:center}
+.giftrow input{flex:1}.giftrow span{font-weight:700}
+.voice{margin-top:10px;padding:18px;text-align:center;background:var(--paper);border:var(--bd);border-radius:var(--r2);box-shadow:var(--sh)}
+.voice .big{width:84px;height:84px;margin:6px auto 10px;display:grid;place-items:center;border:var(--bd);border-radius:50%;box-shadow:var(--sh);background:var(--cor);color:var(--ink);cursor:pointer}
+.voice .big svg{width:34px;height:34px}
+.voice.on .big{animation:breathe 1.6s ease-in-out infinite}
+.voice.on .big svg{display:none}
+.voice.on .big::before{content:"";width:26px;height:26px;border-radius:6px;background:var(--ink)}
+@keyframes breathe{50%{transform:scale(1.06)}}
+.voice canvas{display:block;width:100%;height:56px}
+.voice .time{font:400 30px "Archivo Black",sans-serif}
+.voice audio{width:100%;margin-top:10px}
+.voice .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.voice .row .pill{min-height:44px}
+.linkrow{display:flex;gap:8px}.linkrow input{flex:1}.linkrow .pill{flex:none}
+details{margin-top:4px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+
+/* ---------- sealed + open screens ---------- */
+.screen{padding:10px 0 30px;text-align:center}
+.screen h1{font-size:clamp(52px,16vw,90px);text-shadow:5px 5px 0 var(--ink)}
+.screen .when{font-size:17px;margin:10px 0 0;font-weight:600}
+.screen>.facts,.screen>div>.facts{color:var(--paper)}
+.count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:420px;margin:22px auto 0}
+.count div{padding:12px 2px;background:var(--paper);color:var(--ink);border:var(--bd);border-radius:var(--r);box-shadow:var(--sh)}
+.count div:nth-child(2){background:var(--yel)}.count div:nth-child(3){background:var(--mint)}.count div:nth-child(4){background:var(--lav)}
+.count b{display:block;font:400 clamp(26px,8.5vw,38px) "Archivo Black",sans-serif;font-variant-numeric:tabular-nums}
+.count b.tick{animation:tick .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes tick{from{transform:translateY(-35%);opacity:.2}}
+.count small{font:700 11px "Space Grotesk",sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.share{max-width:460px;margin:22px auto 0;text-align:start}
+.letterCard{max-width:520px;margin:18px auto 0;padding:28px 22px;text-align:start;background:var(--paper);color:var(--ink);border:var(--bd);border-radius:var(--r2);box-shadow:var(--sh);animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.letterCard .meta{font-size:13px;color:var(--soft);margin-bottom:10px}
+.letterCard .dear{font:400 26px "Archivo Black",sans-serif;color:var(--blue);margin-bottom:10px}
+.letterCard .body{white-space:pre-wrap;font-size:18px;line-height:1.6;overflow-wrap:anywhere}
+.letterCard img,.letterCard video{display:block;width:100%;margin-top:16px;border:var(--bd);border-radius:14px;background:var(--ink)}
+.letterCard audio{display:block;width:100%;margin-top:16px}
+.letterCard .sign{margin-top:16px;font:700 20px "Space Grotesk",sans-serif}
+.giftCard{max-width:520px;margin:14px auto 0;padding:20px;text-align:start;background:var(--yel);color:var(--ink);border:var(--bd);border-radius:var(--r2);box-shadow:var(--sh)}
+#readCard{background:var(--mint)}
+.giftCard h3{font:400 24px "Archivo Black",sans-serif}
+.giftCard p{margin:6px 0 0}
+.giftCard .pill{width:100%;margin-top:14px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:22px}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+
+/* ---------- sheets ---------- */
+.scrim{position:fixed;inset:0;z-index:40;display:grid;align-items:end;justify-items:center;background:rgb(23 23 23/.5);animation:fade .2s ease-out}
+@keyframes fade{from{opacity:0}}
+.sheet{position:relative;overflow:hidden;width:min(100%,520px);padding:30px 20px calc(22px + env(safe-area-inset-bottom));background:var(--paper);color:var(--ink);border:var(--bd);border-bottom:0;border-radius:var(--r2) var(--r2) 0 0;animation:sheetUp .35s cubic-bezier(.2,.9,.25,1.1)}
+@keyframes sheetUp{from{transform:translateY(60px);opacity:0}}
+.sheet::after{content:"";position:absolute;left:0;right:0;top:0;height:12px;background:var(--yel);border-bottom:var(--bd)}
+.sheet h2{font-size:28px}
+.sheet .pill{width:100%;margin-top:12px;justify-content:flex-start;padding:0 18px}
+.sheet .pill small{margin-left:auto;font-weight:500;font-size:13px;opacity:.8}
+.sheet .linkrow .pill{width:auto;margin-top:0;justify-content:center}
+.sheet .f{margin-top:18px}
+
+/* ---------- signed-in area ---------- */
+body.inapp{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+body.inapp footer{display:none}
+.apphead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:8px 0 16px}
+.apphead h1{font-size:clamp(38px,11vw,54px);text-shadow:4px 4px 0 var(--ink)}
+.hi{margin:0 0 6px;font-weight:700}
+.h2{font:400 24px "Archivo Black",sans-serif;margin:28px 0 12px;text-shadow:3px 3px 0 var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stat{padding:16px;background:var(--paper);color:var(--ink);border:var(--bd);border-radius:var(--r2);box-shadow:var(--sh)}
+.stat:nth-child(2){background:var(--yel)}.stat:nth-child(3){background:var(--mint)}.stat:nth-child(4){background:var(--lav)}
+.stat.hot{background:var(--cor)}
+.stat small{display:block;font-size:13px;font-weight:600}
+.stat b{display:block;margin-top:4px;font:400 clamp(28px,8.5vw,38px) "Archivo Black",sans-serif;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px}
+.list{display:grid;gap:12px}
+.cap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;padding:14px;background:var(--paper);color:var(--ink);border:var(--bd);border-radius:var(--r2);box-shadow:var(--sh)}
+.cap .seal-ic{grid-row:span 2;width:44px;height:44px;display:grid;place-items:center;border:var(--bd);border-radius:12px;
+  background:linear-gradient(90deg,transparent 38%,var(--yel) 38%,var(--yel) 62%,transparent 62%),var(--cor)}
+.cap .seal-ic.open{background:var(--mint)}
+.cap .seal-ic svg{width:18px;height:18px;stroke-width:3}
+.cap b{font-size:16px}.cap p{margin:0;color:var(--soft);font-size:14px}
+.cap .tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cap .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.cap .acts .pill{min-height:42px;padding:0 16px;font-size:14px}
+.tag{padding:4px 9px;background:var(--lb);color:var(--ink);border:var(--bd);border-radius:10px;font:700 11px "Space Grotesk",sans-serif}
+.tag.money{background:var(--mint)}.tag.warn{background:var(--yel)}
+.empty{padding:20px;text-align:center;background:var(--lb);color:var(--ink);border:2px dashed var(--ink);border-radius:var(--r2)}
+.empty .pill{margin-top:12px}
+.feed{padding:6px 18px}
+.feed div{display:flex;gap:12px;align-items:baseline;padding:12px 0;border-bottom:2px dashed var(--ink);font-size:15px}
+.feed div:last-child{border:0}
+.feed time{margin-left:auto;white-space:nowrap;color:var(--soft);font-size:13px}
+#tab-sent .seg{margin-bottom:14px}
+.prof{display:flex;align-items:center;gap:12px}
+.prof div{flex:1}.prof b{font:400 18px "Archivo Black",sans-serif}
+.avatar{width:54px;height:54px;flex:none;border-radius:50%;background:var(--yel);border:var(--bd)}
+.bal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.bal div{padding:14px;background:var(--lb);border:var(--bd);border-radius:var(--r);box-shadow:var(--sh)}
+.bal small{font-size:13px;font-weight:600}
+.bal b{display:block;margin-top:4px;font:400 24px "Archivo Black",sans-serif}
+.bal b.up{animation:pop .6s cubic-bezier(.2,.9,.3,1.5)}
+@keyframes pop{40%{transform:scale(1.18)}}
+.chain{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;background:var(--lb);border:var(--bd);border-radius:10px;font:700 12px "Space Grotesk",sans-serif}
+.chain i{width:10px;height:10px;border-radius:50%;background:var(--blue);border:2px solid var(--ink)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;
+  padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--paper);border:var(--bd);border-bottom:0;border-radius:var(--r2) var(--r2) 0 0;box-shadow:0 -2px 0 var(--ink)}
+.tabbar button{min-height:52px;display:grid;justify-items:center;gap:3px;padding:4px 0;border:0;background:none;color:var(--soft);font:700 11px "Space Grotesk",sans-serif;cursor:pointer}
+.tabbar svg{width:22px;height:22px}
+.tabbar button[aria-current=page]{color:var(--ink)}
+.tabbar button[aria-current=page]::after{content:"";width:18px;height:4px;border-radius:2px;background:var(--blue)}
+.tabbar .mid span{width:52px;height:52px;margin-top:-26px;display:grid;place-items:center;background:var(--yel);color:var(--ink);border:var(--bd);border-radius:var(--r);box-shadow:var(--sh);transition:transform .12s,box-shadow .12s}
+.tabbar .mid:active span{transform:translate(4px,4px);box-shadow:none}
+.tabbar .mid span svg{width:24px;height:24px;stroke-width:2.6}
+.panel:not([hidden]){animation:enter .35s cubic-bezier(.2,.8,.2,1) both}
+
+/* ---------- game layer ---------- */
+.xpcard{margin-bottom:14px;padding:18px}
+.xptop{display:flex;align-items:center;gap:14px}
+.lvbadge{width:64px;height:64px;flex:none;display:grid;place-items:center;transform:rotate(-4deg);background:var(--yel);border:var(--bd);border-radius:var(--r);box-shadow:var(--sh);font:400 24px "Archivo Black",sans-serif;text-align:center}
+.lvbadge small{display:block;margin-bottom:-6px;font:700 10px "Space Grotesk",sans-serif}
+.xptop b{display:block;font:400 20px "Archivo Black",sans-serif}
+.xptop span{color:var(--soft);font-size:14px}
+.xpbar{height:20px;margin-top:14px;overflow:hidden;background:var(--paper);border:var(--bd);border-radius:12px}
+.xpbar i{display:block;height:100%;width:0;background:var(--yel);border-right:var(--bd);transition:width 1s cubic-bezier(.2,.9,.3,1)}
+.quests{display:grid;gap:10px}
+.quest{display:flex;align-items:center;gap:12px;padding:12px;background:var(--paper);color:var(--ink);border:var(--bd);border-radius:var(--r);box-shadow:var(--sh)}
+.quest .box{width:26px;height:26px;flex:none;display:grid;place-items:center;background:var(--paper);border:var(--bd);border-radius:8px}
+.quest.done .box{background:var(--mint)}
+.quest.done .box svg{width:16px;height:16px;stroke-width:3}
+.quest div{flex:1;font-weight:600;font-size:15px}
+.quest.done div{text-decoration:line-through;color:var(--soft)}
+.quest .xp{padding:3px 8px;white-space:nowrap;background:var(--yel);border:var(--bd);border-radius:10px;font:700 12px "Space Grotesk",sans-serif}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.badge{padding:12px 6px;text-align:center;background:var(--paper);color:var(--ink);border:var(--bd);border-radius:var(--r);box-shadow:var(--sh);font:700 12px "Space Grotesk",sans-serif}
+.badge .em{width:46px;height:46px;margin:0 auto 6px;display:grid;place-items:center;background:var(--lav);border:var(--bd);border-radius:14px}
+.badge .em svg{width:22px;height:22px;stroke-width:2.4}
+.badge.locked{background:var(--lb);color:var(--soft);box-shadow:none}
+.badge.locked .em{background:var(--paper)}
+.badge.unlock{animation:badgeIn .9s cubic-bezier(.2,.9,.3,1.4) both}
+.badge.unlock .em{animation:badgeEm .9s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes badgeIn{0%{transform:scale(.6) rotate(-8deg)}55%{transform:scale(1.12) rotate(3deg);background:var(--yel)}100%{transform:none}}
+@keyframes badgeEm{0%{transform:rotate(-30deg) scale(.4)}60%{transform:rotate(10deg) scale(1.2)}100%{transform:none}}
+.xppop{position:fixed;left:50%;top:38%;z-index:70;transform:translate(-50%,-50%);pointer-events:none;color:var(--yel);font:400 44px "Archivo Black",sans-serif;text-shadow:4px 4px 0 var(--ink);animation:xppop 1.4s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes xppop{0%{opacity:0;transform:translate(-50%,-30%) scale(.5)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}70%{opacity:1;transform:translate(-50%,-70%) scale(1)}100%{opacity:0;transform:translate(-50%,-110%) scale(.95)}}
+
+/* ---------- funds ---------- */
+.qr{width:200px;margin:14px auto 8px;padding:14px;display:grid;place-items:center;background:#fff;border:var(--bd);border-radius:var(--r);box-shadow:var(--sh)}
+.qr svg{display:block;width:172px;height:172px}
+.fundgrid{display:grid;gap:10px;margin-top:14px}
+.fund{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--paper);color:var(--ink);text-decoration:none;border:var(--bd);border-radius:var(--r);box-shadow:var(--sh)}
+.fund .coin{width:40px;height:40px;flex:none;display:grid;place-items:center;border:var(--bd);border-radius:50%;font:400 14px "Archivo Black",sans-serif}
+.fund .usdc{background:var(--blue);color:var(--paper)}.fund .eth{background:var(--lav);color:var(--ink)}
+.fund div{flex:1}.fund b{display:block}.fund small{color:var(--soft)}
+.fund .go{font-weight:700;font-size:20px}
+
+/* ---------- motion ---------- */
+.enter{animation:enter .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes enter{from{opacity:0;transform:translateY(14px)}}
+.rise{animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 60ms)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.skel{height:92px;border:var(--bd);border-radius:var(--r2);background:linear-gradient(100deg,var(--lb) 30%,var(--paper) 50%,var(--lb) 70%);background-size:250% 100%;animation:shimmer 1.3s linear infinite}
+@keyframes shimmer{to{background-position:-150% 0}}
+.split-line{display:block;overflow:hidden}
+@media(min-width:700px){.why{grid-template-columns:repeat(3,minmax(0,1fr))}.scrim{align-items:center}.sheet{border-radius:var(--r2);border-bottom:var(--bd)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="wrap">
+  <nav class="bar">
+    <a class="logo" href="#top" id="home"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg></span><span data-name>Time Capsule</span></a>
+    <div style="display:flex;align-items:center"><span class="lvl" id="lvlChip" hidden>LV 1</span><button class="pill light" id="connectBtn" type="button">Connect</button></div>
+  </nav>
+  <div class="note" id="preview" hidden>Preview inside Claude: you can try everything, but nothing is saved. Wallet sign-in, sharing links, recording and Base work on the live site. <button class="pill dark" id="tryDemo" type="button" style="min-height:40px;margin-top:8px">Try the sample account</button></div>
+
+  <main id="landing">
+    <section class="hero" id="top">
+      <h1>Wrap a message.<br><em>They unwrap it on the day.</em></h1>
+      <p>Pack a note, a photo, a voice note, a short video and some USDC into a gift that only opens on the date you pick. No peeking, not even for you.</p>
+      <div class="ctas"><a class="pill pink big" href="#write">Wrap a gift <svg  xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></a><a class="pill light big" href="#how">How it works</a></div>
+      <div class="stickers"><span class="sticker">No sign-up to open</span><span class="sticker">USDC inside</span><span class="sticker">On Base</span></div>
+      <div class="stage">
+        <div class="bubble" id="demoBubble"></div>
+        <div class="env closed" id="demo">
+          <div class="back"></div>
+          <div class="letter"><i></i><i></i><i></i><i></i></div>
+          <div class="flap"></div><div class="front"></div>
+          <div class="gift">$20 USDC inside</div>
+          <div class="to"><span>To</span><b>Future you</b></div>
+          <div class="stamp" id="demoStamp">opens in<br>0:08</div>
+          <button class="seal" id="demoSeal" aria-label="Sample gift: tap the bow"><span class="half l"></span><span class="half r"></span></button>
+        </div>
+      </div>
+      <p class="hint" id="demoHint">Try it: tap the bow</p>
+    </section>
+
+    <section class="sec" id="how">
+      <h2>Wrap it in <span>three taps</span></h2>
+      <ol class="steps">
+        <li><span class="n">1</span><h3>Fill the box</h3><p>A note, plus a photo, a voice note or a 10-second video if you like.</p></li>
+        <li><span class="n">2</span><h3>Wrap it</h3><p>Pick the day it opens. Add USDC if it's a gift. It's sealed on Base.</p></li>
+        <li><span class="n">3</span><h3>Send it</h3><p>They get a countdown. On the day, they tap the bow and unwrap it.</p></li>
+      </ol>
+    </section>
+
+    <section class="sec">
+      <h2>Gifts for <span>any day</span></h2>
+      <div class="chips" id="ideas"></div>
+    </section>
+
+    <section class="sec" id="write">
+      <div class="card" id="composer">
+        <h2>Wrap a gift</h2>
+        <p class="sub">Everything inside is encrypted, names included.</p>
+        <form id="form">
+          <div class="row2">
+            <div><label class="f" for="toName">To</label><input type="text" id="toName" maxlength="40" placeholder="Future me"></div>
+            <div><label class="f" for="fromName">From</label><input type="text" id="fromName" maxlength="40" placeholder="Me, today"></div>
+          </div>
+          <label class="f" for="text">Message</label>
+          <textarea id="text" maxlength="1500" placeholder="By the time you open this…"></textarea>
+          <p class="small"><span id="left">1500</span> characters left</p>
+
+          <p class="f" id="addLabel">Add to it</p>
+          <div class="adds" role="group" aria-labelledby="addLabel">
+            <button type="button" class="add" id="addImage"><svg  xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /> </svg>Photo</button>
+            <button type="button" class="add" id="addAudio"><svg  xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /> <path d="M19 10v2a7 7 0 0 1-14 0v-2" /> <line x1="12" x2="12" y1="19" y2="22" /> </svg>Voice</button>
+            <button type="button" class="add" id="addVideo"><svg  xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /> <rect x="2" y="6" width="14" height="12" rx="2" /> </svg>Video</button>
+          </div>
+          <input type="file" id="fileImage" accept="image/*" hidden>
+          <input type="file" id="fileAudio" accept="audio/*" hidden>
+          <input type="file" id="fileVideo" accept="video/*" hidden>
+          <div class="voice" id="voice" hidden>
+            <button type="button" class="big" id="vRec" aria-label="Record or stop"><svg  xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /> <path d="M19 10v2a7 7 0 0 1-14 0v-2" /> <line x1="12" x2="12" y1="19" y2="22" /> </svg></button>
+            <div class="time" id="vTime">0:00</div>
+            <canvas id="vWave" height="56" aria-hidden="true"></canvas>
+            <p class="small" id="vHint">Tap to record, up to 60 seconds.</p>
+            <audio id="vPlay" controls hidden></audio>
+            <div class="row"><button class="pill dark" id="vUse" type="button" hidden>Use this</button><button class="pill ghost" id="vAgain" type="button" hidden>Record again</button><button class="pill ghost" id="vFile" type="button">Choose a file</button><button class="pill ghost" id="vCancel" type="button">Cancel</button></div>
+          </div>
+          <div class="rec" id="rec" hidden><video id="recView" muted playsinline></video><span class="live"></span><div id="recText">Recording 0s</div><button type="button" class="pill dark" id="recStop">Stop</button></div>
+          <div class="items" id="items"></div>
+          <div class="meter" id="meterBox" hidden><i id="meter"></i></div>
+          <p class="small" id="space"></p>
+
+          <label class="f" for="gift">Add USDC <span style="font-weight:500;color:var(--soft)">(optional)</span></label>
+          <div class="giftrow"><input inputmode="decimal" id="gift" placeholder="0.00" autocomplete="off"><span>USDC</span></div>
+          <p class="small" id="giftText">Held on Base until the day. Whoever has the link can claim it from then.</p>
+          <button type="button" class="addfunds" id="giftFund">Add funds to your wallet</button>
+
+          <p class="f">Opens</p>
+          <div class="seg" id="chips"></div>
+          <input type="datetime-local" id="when" aria-label="Opening date and time" style="margin-top:10px">
+          <p class="small" id="whenText"></p>
+
+          <p class="f">Keep it</p>
+          <div class="where">
+            <label class="opt" for="w-base"><input type="radio" name="where" id="w-base" value="base" checked><div><b>On Base</b><span id="baseText">Kept on the blockchain for good. Photos, voice, video and USDC go here.</span></div></label>
+            <label class="opt" for="w-link"><input type="radio" name="where" id="w-link" value="link"><div><b>Just a link</b><span>Words only. Free, no wallet needed.</span></div></label>
+          </div>
+          <button class="pill pink big wide" id="seal" type="submit">Wrap it</button>
+          <p class="small" id="taps"></p>
+          <p class="msg" id="sealMsg" role="status"></p>
+          <button class="pill pink wide" id="resume" type="button" hidden>Finish saving</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2>No peeking, <span>promise</span></h2>
+      <div class="why">
+        <div><h3>Locked by drand</h3><p>A network of independent organizations publishes a new public code every 3 seconds. Your message is locked to a code that doesn't exist yet.</p></div>
+        <div><h3>Everything sealed</h3><p>Names, words, photos, voice and video are all encrypted on your phone first. Only the opening date and the gift amount are public.</p></div>
+        <div><h3>The gift waits on Base</h3><p>USDC sits in the Base contract until the day. Nobody can take it early, and copying a claim can't steal it.</p></div>
+      </div>
+      <div class="cta">
+        <h2>Make someone's future day.</h2>
+        <p>It takes a minute. They don't need an account to unwrap it.</p>
+        <a class="pill dark big" href="#write">Wrap a gift</a>
+      </div>
+    </section>
+
+    <section class="sec" id="setup">
+      <div class="card">
+        <details>
+          <summary>Set up on Base (one time)</summary>
+          <p class="small">Messages live in a small program on Base called a smart contract, which only goes on the network once. Connect a wallet with some free test ETH on Base Sepolia, then tap the button.</p>
+          <p class="small">Current contract: <code id="addrNow">none yet</code></p>
+          <button class="pill dark wide" id="deploy" type="button">Put the contract on Base Sepolia</button>
+          <label class="f" for="addrIn">Or paste a contract address</label>
+          <div class="linkrow"><input type="text" id="addrIn" placeholder="0x…" autocomplete="off"><button class="pill dark" id="addrSave" type="button">Use</button></div>
+          <p class="msg" id="setupMsg" role="status"></p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <section id="app" hidden>
+    <div class="apphead"><div><p class="hi" id="hi">Hi there</p><h1 id="appTitle">Home</h1></div><button class="pill pink" id="newBtn" type="button">+ New gift</button></div>
+    <div class="note" id="demoNote" hidden>Sample account: these messages are made up so you can look around. Nothing here is real.</div>
+
+    <div class="panel" id="tab-home">
+      <div class="card xpcard" style="margin-bottom:14px"><div class="xptop"><div class="lvbadge"><div><small>LEVEL</small><span id="lvNum">1</span></div></div><div><b id="lvName">New Wrapper</b><span id="xpText">0 XP</span></div></div><div class="xpbar"><i id="xpFill"></i></div></div>
+      <div class="stats" id="stats"></div>
+      <h2 class="h2">Opening next</h2>
+      <div class="list" id="nextList"></div>
+      <h2 class="h2">Quests</h2>
+      <div class="quests" id="quests"></div>
+      <h2 class="h2">Badges</h2>
+      <div class="badges" id="badges"></div>
+      <h2 class="h2">Activity</h2>
+      <div class="card feed" id="activity"></div>
+    </div>
+
+    <div class="panel" id="tab-create" hidden></div>
+
+    <div class="panel" id="tab-sent" hidden>
+      <div class="seg light" id="sentFilter"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="locked" aria-pressed="false">Still wrapped</button><button type="button" data-f="open" aria-pressed="false">Opened</button><button type="button" data-f="gift" aria-pressed="false">With USDC</button></div>
+      <div class="list" id="sentList"></div>
+    </div>
+
+    <div class="panel" id="tab-received" hidden>
+      <div class="list" id="recvList"></div>
+      <div class="card" style="margin-top:14px">
+        <label class="f" for="addLink" style="margin-top:0">Keep a message someone sent you</label>
+        <div class="linkrow"><input type="text" id="addLink" placeholder="Paste the link" autocomplete="off"><button class="pill dark" id="addLinkBtn" type="button">Add</button></div>
+        <p class="msg" id="addLinkMsg" role="status"></p>
+      </div>
+    </div>
+
+    <div class="panel" id="tab-profile" hidden>
+      <div class="card">
+        <div class="prof"><span class="avatar" id="avatar"></span><div><b id="profName">You</b><p class="small" id="profAddr"></p></div><button class="pill ghost" id="copyAddr" type="button">Copy</button></div>
+        <label class="f" for="nameIn">Your name</label>
+        <input type="text" id="nameIn" maxlength="30" placeholder="What should we call you?">
+        <p class="small">Saved on this phone only.</p>
+        <p style="margin:14px 0 0"><span class="chain"><i></i>Base Sepolia · test network</span></p>
+        <div class="bal"><div><small>Test USDC</small><b id="balUsdc">–</b></div><div><small>Test ETH</small><b id="balEth">–</b></div></div>
+        <p class="small">Network: Base Sepolia, Base's free test network. Test ETH pays the small fees and comes free from a <a href="https://docs.base.org/base-chain/tools/network-faucets">Base faucet</a>. Test USDC comes free from Circle's testnet faucet.</p>
+        <p class="small">Links that hold a gift are kept only on this phone, so copy them somewhere safe.</p>
+        <button class="pill pink wide" id="profFund" type="button"><svg  xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /> </svg> Add funds</button>
+        <button class="pill ghost wide" id="signOut" type="button" style="margin-top:10px">Sign out</button>
+      </div>
+    </div>
+
+    <nav class="tabbar" aria-label="Sections">
+      <button type="button" data-tab="home" aria-current="page"><svg  xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> </svg>Home</button>
+      <button type="button" data-tab="sent"><svg  xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /> <path d="m21.854 2.147-10.94 10.939" /> </svg>Sent</button>
+      <button type="button" data-tab="create" class="mid" aria-label="New message"><span><svg  xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="M12 5v14" /> </svg></span></button>
+      <button type="button" data-tab="received"><svg  xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /> </svg>Received</button>
+      <button type="button" data-tab="profile"><svg  xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="8" r="5" /> <path d="M20 21a8 8 0 0 0-16 0" /> </svg>Profile</button>
+    </nav>
+  </section>
+
+  <section class="screen" id="sealed" hidden>
+    <div class="stage"><div class="env open nos" id="sealEnv">
+      <div class="back"></div><div class="letter"><i></i><i></i><i></i><i></i></div><div class="flap"></div><div class="front"></div>
+      <div class="gift" id="sealGift" hidden></div>
+      <div class="to"><span>To</span><b>You</b></div>
+      <div class="seal" aria-hidden="true"><span class="half l"></span><span class="half r"></span></div>
+    </div></div>
+    <div id="sealedInfo" hidden>
+      <h1>Wrapped!</h1>
+      <p class="when" id="sealedWhen"></p>
+      <div class="count" id="sealedCount"></div>
+      <div class="share card" id="shareBox">
+        <label class="f" for="link" style="margin-top:0">Send them this link</label>
+        <div class="linkrow"><input type="text" id="link" readonly><button class="pill dark" id="copy" type="button">Copy</button></div>
+        <button class="pill pink wide" id="shareBtn" type="button" style="margin-top:10px"><svg  xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /> <polyline points="16 6 12 2 8 6" /> <line x1="12" x2="12" y1="2" y2="15" /> </svg> Send on X or share</button>
+        <p class="small" id="copyMsg" role="status"></p>
+        <p class="facts" id="sealedFacts"></p>
+      </div>
+      <button class="pill pink" id="shareBtnPreview" type="button" hidden style="margin-top:14px">Send on X or share</button>
+      <p class="facts" id="previewFacts" hidden>Everything was really encrypted just now and nothing was saved. On the live site it goes on Base and you get a link to send.</p>
+      <div class="actions"><button class="pill pink" id="peekBefore" type="button">Before the day</button><button class="pill pink" id="peekOn" type="button">On the day</button><button class="pill light" id="again" type="button">Seal another</button><button class="pill light" id="toApp" type="button" hidden>My messages</button></div>
+    </div>
+  </section>
+
+  <section class="screen" id="open" hidden>
+    <div class="stage"><div class="bubble" id="openBubble"></div><div class="env closed" id="openEnv">
+      <div class="back"></div><div class="letter"><i></i><i></i><i></i><i></i></div><div class="flap"></div><div class="front"></div>
+      <div class="gift" id="openGift" hidden></div>
+      <div class="to"><span>To</span><b>You</b></div>
+      <div class="stamp" id="openStamp"></div>
+      <button class="seal" id="openSeal" aria-label="The seal"><span class="half l"></span><span class="half r"></span></button>
+    </div></div>
+    <h1 id="openTitle">Not yet.</h1>
+    <p class="when" id="openWhen"></p>
+    <div class="count" id="openCount"></div>
+    <div id="letterWrap" hidden><div class="letterCard"><div class="meta" id="letterMeta"></div><div class="dear" id="letterTo"></div><div class="body" id="letterBody"></div><div id="letterMedia"></div><div class="sign" id="letterSign"></div></div></div>
+    <div class="giftCard" id="readCard" hidden><h3 id="readTitle">Let them know you opened it</h3><p id="readNote">Sends a read receipt on Base. It takes one tap in a wallet and shows which wallet opened it.</p><button class="pill dark" id="receiptBtn" type="button">Send a read receipt</button><p class="msg" id="readMsg" role="status"></p></div>
+    <div class="giftCard" id="giftCard" hidden><h3 id="giftTitle"></h3><p id="giftNote"></p><button class="pill dark" id="claimBtn" type="button" hidden>Claim it</button><button class="pill ghost" id="reclaimBtn" type="button" hidden>Take the gift back</button><p class="msg" id="giftMsg" role="status"></p></div>
+    <p class="msg" id="openMsg" role="status"></p>
+    <p class="facts" id="openFacts"></p>
+    <div class="actions"><button class="pill light" id="mine" type="button">Seal my own</button></div>
+  </section>
+
+  <footer>
+    <a class="logo" href="#top"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg></span><span data-name>Time Capsule</span></a>
+    <small>Gifts that wait for the day.</small>
+    <div class="links"><a href="#how">How it works</a><a href="#write">Wrap a gift</a><a href="https://drand.love/docs/timelock-encryption/">About drand</a><a href="https://base.org">Built on Base</a></div>
+    <small>Running on Base Sepolia, Base's free test network.</small>
+  </footer>
+</div>
+
+<div class="scrim" id="fundSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fundTitle">
+    <h2 id="fundTitle">Add funds</h2>
+    <p class="small">Send test USDC or ETH to this wallet. Balances update by themselves.</p>
+    <div class="bal"><div><small>Test USDC</small><b id="fUsdc">–</b></div><div><small>Test ETH</small><b id="fEth">–</b></div></div>
+    <div class="qr" id="qr" aria-label="QR code of your wallet address"></div>
+    <div class="linkrow"><input type="text" id="fAddr" readonly aria-label="Your wallet address"><button class="pill dark" id="fCopy" type="button">Copy</button></div>
+    <p class="f" style="margin-top:18px">Get free test money</p>
+    <div class="fundgrid">
+      <a class="fund" id="getUsdc" href="https://faucet.circle.com/" target="_blank" rel="noopener"><span class="coin usdc">$</span><div><b>Test USDC</b><small>Circle's faucet: pick Base Sepolia, paste your address</small></div><span class="go">›</span></a>
+      <a class="fund" id="getEth" href="https://docs.base.org/base-chain/tools/network-faucets" target="_blank" rel="noopener"><span class="coin eth">Ξ</span><div><b>Test ETH for fees</b><small>Pick one of Base's faucets, paste your address</small></div><span class="go">›</span></a>
+    </div>
+    <p class="small">Tapping one copies your address first. On the real Base network, this is where adding money with a card would go.</p>
+    <p class="msg" id="fundMsg" role="status"></p>
+    <button class="pill ghost" id="fundClose" type="button" style="justify-content:center">Done</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<div class="scrim" id="shareSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <h2 id="shareTitle">Send it</h2>
+    <p class="small" id="shareWhat"></p>
+    <div class="linkrow" style="margin-top:12px"><input type="text" id="shareLink" readonly aria-label="Link"><button class="pill dark" id="shareCopy" type="button">Copy</button></div>
+    <button class="pill dark" id="shareNative" type="button">Share <small>X, WhatsApp, Messages and more</small></button>
+    <a class="pill ghost" id="shareXdm" href="https://x.com/messages" target="_blank" rel="noopener">Message them on X <small>copies the link first</small></a>
+    <label class="f" for="xHandle">Post on X and tag them</label>
+    <div class="linkrow"><input type="text" id="xHandle" placeholder="@their_handle" autocomplete="off" autocapitalize="off"><a class="pill dark" id="xPost" href="https://x.com/intent/post" target="_blank" rel="noopener">Post</a></div>
+    <p class="small" id="postWarn"></p>
+    <p class="msg" id="shareMsg" role="status"></p>
+    <button class="pill ghost" id="shareClose" type="button" style="justify-content:center">Close</button>
+  </div>
+</div>
+
+<div class="scrim" id="sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h2 id="sheetTitle">Connect</h2>
+    <p class="small" id="sheetText">Needed to seal on Base, add USDC or claim a gift. Opening a message never needs it.</p>
+    <div id="sheetChoices">
+      <button class="pill pink" id="useDemo" type="button" hidden>Try the sample account <small>preview</small></button>
+      <button class="pill dark" id="useBase" type="button">Sign in with Base <small>Face ID, no app</small></button>
+      <button class="pill ghost" id="useInjected" type="button">Use my wallet app <small>Coinbase Wallet, MetaMask</small></button>
+    </div>
+    <div id="sheetConnected" hidden>
+      <p><span class="dot"></span> <b id="sheetAddr"></b></p>
+      <p class="small" id="sheetBal"></p>
+      <button class="pill ghost" id="disconnect" type="button">Disconnect</button>
+    </div>
+    <p class="msg" id="sheetMsg" role="status"></p>
+    <button class="pill ghost" id="sheetClose" type="button" style="justify-content:center">Close</button>
+  </div>
+</div>
+
+<script src="vendor.js"></script>
+<script src="motion.js"></script>
+<script>
+{
+// ===== Settings =====
+const APP_NAME = "Time Capsule";        // change the name here
+const DEFAULT_CONTRACT = "";            // filled in once the contract is on Base Sepolia
+const USDC = "0x036CbD53842c5426634e7929541eC2318f3dCF7e"; // Circle's USDC on Base Sepolia
+// ====================
+const CHAIN_ID = 84532, RPC = "https://sepolia.base.org", EXPLORER = "https://sepolia.basescan.org";
+const G = 1692803367, P = 3;
+const HASH = "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971";
+const DRAND = ["https://api.drand.sh","https://api2.drand.sh","https://api3.drand.sh","https://drand.cloudflare.com"].map(u=>u+"/"+HASH);
+const CHUNK = 100000, MAX_CHUNKS = 10;
+const LIMITS = { image: 250000, audio: 200000, video: 520000 };
+const ABI = [
+  "function create(bytes sealedKey, bytes firstChunk, uint8 totalChunks, bytes32 contentHash, uint64 drandRound, uint128 amount, address claimSigner) returns (uint256 id)",
+  "function addChunk(uint256 id, bytes data)",
+  "function get(uint256 id) view returns (address creator, uint64 createdAt, uint64 unlockTime, uint64 drandRound, uint256 amount, bool settled, bool unlocked, uint8 totalChunks, uint8 chunksAdded, uint64 openedAt, bytes32 contentHash)",
+  "function openDigest(uint256 id, address reader) view returns (bytes32)",
+  "function markOpened(uint256 id, bytes signature)",
+  "event Opened(uint256 indexed id, address indexed reader)",
+  "function chunkBlocks(uint256 id) view returns (uint64[])",
+  "function sentBy(address who) view returns (uint256[])",
+  "function claimedBy(address who) view returns (uint256[])",
+  "function claimDigest(uint256 id, address to) view returns (bytes32)",
+  "function claim(uint256 id, bytes signature)",
+  "function reclaim(uint256 id)",
+  "event CapsuleCreated(uint256 indexed id, address indexed creator, uint64 unlockTime, uint64 drandRound, uint256 amount, uint8 totalChunks, bytes sealedKey)",
+  "event ChunkAdded(uint256 indexed id, uint8 index, bytes data)",
+  "error UnlockTooSoon()","error UnlockTooFar()","error BadSize()","error NoSuchCapsule()","error NoGift()","error StillLocked()","error AlreadySettled()","error BadClaimSignature()","error NotCreator()","error TooEarlyToReclaim()","error BadChunks()","error AllChunksAdded()","error AlreadyUnlocked()","error NoLinkKey()","error AlreadyOpened()"
+];
+const ERC20 = ["function balanceOf(address) view returns (uint256)","function allowance(address,address) view returns (uint256)","function approve(address,uint256) returns (bool)"];
+const BYTECODE = "0x60a03461008457601f6116da38819003918201601f19168301916001600160401b038311848410176100895780849260209460405283398101031261008457516001600160a01b038116810361008457600160005560805260405161163a90816100a082396080518181816107a501528181610a5901528181610b910152610e7c0152f35b600080fd5b634e487b7160e01b600052604160045260246000fdfe6080604052600436101561001257600080fd5b60003560e01c806304cf1f7914610fba578063062af40514610f8157806306661abd14610f6357806329998d4b14610ee85780632dabbeed14610de857806334dad7ee14610c7457806338926b6d14610a885780633e413bee14610a435780635ed2534614610a27578063619a6b8914610a0157806365a5d5f0146109e257806379627fa1146108c157806380256ac3146108935780638ca59de0146103065780639507d39a1461024f578063b632ab5714610231578063c2b459f714610212578063c7e1f4ae146101f3578063df54fae314610168578063ee15f7881461014b578063f434e1fe1461012f5763f8764cec1461010e57600080fd5b3461012a57600036600319011261012a576020604051603c8152f35b600080fd5b3461012a57600036600319011261012a57602060405160038152f35b3461012a57600036600319011261012a5760206040516107d08152f35b3461012a5760208060031936011261012a576001600160a01b0361018a61110c565b1660005260036020526040600020906040519081602084549182815201936000526020600020916000905b8282106101dc576101d8856101cc8189038261118f565b60405191829182611138565b0390f35b8354865294850194600193840193909101906101b5565b3461012a57600036600319011261012a5760206040516301e133808152f35b3461012a57600036600319011261012a5760206040516364e621278152f35b3461012a57600036600319011261012a5760206040516201adb08152f35b3461012a57602036600319011261012a5761016061026e6004356113ae565b8054906001600160401b03600182015491818316826004600384015493015494816040519760018060a01b038116895260a01c16602088015282604088015260401c1660608601526001600160801b038216608086015260ff8260801c16151560a086015242101560c085015260ff8160881c1660e085015260ff8160901c1661010085015260981c16610120830152610140820152f35b3461012a5760e036600319011261012a576004356001600160401b03811161012a576103369036906004016110ac565b6024356001600160401b03811161012a576103559036906004016110ac565b906044359060ff8216820361012a57608435926001600160401b038416840361012a5760a435946001600160801b038616860361012a5760c435946001600160a01b038616860361012a576103a86113d7565b81158015610888575b610876576201adb083116108765760ff8516158015610869575b610857576001600160401b03811615610845576103e7816111f6565b96603c6001600160401b034216016001600160401b03811161082f576001600160401b03166001600160401b038916106108455763bbf81e006001600160401b034216016001600160401b03811161082f576001600160401b03166001600160401b0389161161081d576001600160801b038116151596878061080c575b6107fa576001549860405191826101608101106001600160401b03610160850111176107e45761016083016040523383526001600160401b03421660208401526001600160401b03821660408401526001600160401b038516606084015260018060a01b031660808301526001600160801b03831660a0830152600060c083015260ff881660e083015260016101008301526000610120830152606435610140830152600160401b8a10156107e45760018a016001556105248a611373565b9490946107ce57825185546020858101516001600160e01b03199092166001600160a01b039384161760a092831b67ffffffffffffffff60a01b1617885560408087015160018a01805460608a01516fffffffffffffffffffffffffffffffff199091166001600160401b0393841617931b6fffffffffffffffff0000000000000000169290921790915560808088015160028b0180546001600160a01b03191691909616179094559186015160038901805460c089015160e08a01516101008b015172ffffffffffffffffffffffffffffffffffffff199093166001600160801b039586161791151590971b60ff60801b161760889690961b60ff60881b169590951760909590951b60ff60901b16949094178455909e8e9d7f5acb9f2d95ed16748f341b24f6032aa712a080b2e8abf188f06f8c792c33972a9d8f9a7f9474643ff613fe01ccefd4dabb9a91427bd7920f6f9a2a45458c405fac8eaafb9a959961073f98949760ff9793969593948c949390929091600491610140916106d490610120830151815467ffffffffffffffff60981b1916908a1660981b67ffffffffffffffff60981b16179055565b01519101558c6000526020600290526106f46040600020844316906112a2565b3360005260206003905261070c8d604060002061122b565b61076f575b604051998a9916895216602088015216604086015216606084015260a06080840152339660a08401916112ed565b0390a361075f6040519283926000845260408985015260408401916112ed565b0390a26001600055604051908152f35b6107c96040516323b872dd60e01b60208201523360248201523060448201528585166064820152606481526107a381611174565b7f000000000000000000000000000000000000000000000000000000000000000061150c565b610711565b634e487b7160e01b600052600060045260246000fd5b634e487b7160e01b600052604160045260246000fd5b6040516338d3949f60e21b8152600490fd5b506001600160a01b03811615610465565b60405163ee949a3160e01b8152600490fd5b634e487b7160e01b600052601160045260246000fd5b604051630f39666960e01b8152600490fd5b60405163a7efde2760e01b8152600490fd5b50600a60ff8616116103cb565b604051636cd3dc2560e01b8152600490fd5b506107d082116103b1565b3461012a57604036600319011261012a5760206108b96108b1611122565b60043561130e565b604051908152f35b3461012a576108cf366110d9565b6108d8836113ae565b80549092906001600160a01b031633036109d0576001600160401b0392836001820154164210156109be5760030180549160ff808460901c169360881c168310156109ac576201adb08411610876576001830160ff811161082f57825460ff60901b191660909190911b60ff60901b16179091557f5acb9f2d95ed16748f341b24f6032aa712a080b2e8abf188f06f8c792c33972a936109a7919061098e908760005260026020526040600020904316906112a2565b60405193849384526040602085015260408401916112ed565b0390a2005b6040516363355e3f60e01b8152600490fd5b6040516328486b6360e11b8152600490fd5b6040516393687c0b60e01b8152600490fd5b3461012a57600036600319011261012a57602060405163bbf81e008152f35b3461012a57604036600319011261012a5760206108b9610a1f611122565b60043561126a565b3461012a57600036600319011261012a576020604051600a8152f35b3461012a57600036600319011261012a576040517f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03168152602090f35b3461012a57610a96366110d9565b90610a9f6113d7565b610aa8836113ae565b60038101918254906001600160801b0394858316156107fa576001600160401b0393846001820154164210610c625760ff8460801c16610c5157610b33600292610b2d610b3c95610af9338d61126a565b7f19457468657265756d205369676e6564204d6573736167653a0a333200000000600052601c52603c6000209236916111b0565b9061144b565b90949194611487565b01546001600160a01b03908116911603610c3f5760ff60801b1916600160801b178255336000908152600460205260409020610b7990859061122b565b80825460981c1615610beb575b50610bb582825416337f00000000000000000000000000000000000000000000000000000000000000006113fa565b5416906040519182527f922f798eaf573e27f4783e4828621aff12fc8b076fed02a2192807167ec4994560203393a36001600055005b815467ffffffffffffffff60981b19164290911660981b67ffffffffffffffff60981b1617815533837f847f8fd85298087d02af13b20edb8f1520738e104f0a85649c4b00241dbb103c600080a383610b86565b60405163970e4fbf60e01b8152600490fd5b60405162560ff960e81b8152600490fd5b604051636100d92960e11b8152600490fd5b3461012a5760208060031936011261012a57600435610c92816113ae565b506000526002815260406000206040518081848085549384815201809560005281600020936000905b806003830110610da057610cf895549184828210610d87575b828210610d6b575b828210610d4f575b5010610d41575b509050939293038361118f565b604051928392818401908285525180915260408401929160005b828110610d2157505050500390f35b83516001600160401b031685528695509381019392810192600101610d12565b60c01c815201859087610ceb565b600191946001600160401b038560801c16815201930184610ce4565b600191946001600160401b038560401c16815201930184610cdc565b600191946001600160401b038516815201930184610cd4565b9250925060016004918554906001600160401b03918281168252828160401c168b83015260809281841c16604083015260c01c60608201520194019201928492938792610cbb565b3461012a57602036600319011261012a57600435610e046113d7565b610e0d816113ae565b80546001600160a01b031633036109d0576003810180546001600160801b03928382169081156107fa5760ff8360801c16610c515760016001600160401b03910154166301e13380810180911161082f574210610ed65760ff60801b19909116600160801b178255610ea090337f00000000000000000000000000000000000000000000000000000000000000006113fa565b5416906040519182527fcadbae28b9856c9098fdff1eb7b51d34c29c5a8508c860655ce6e00294f01d7060203393a36001600055005b60405163032ed4e560e41b8152600490fd5b3461012a5760208060031936011261012a576001600160a01b03610f0a61110c565b1660005260046020526040600020906040519081602084549182815201936000526020600020916000905b828210610f4c576101d8856101cc8189038261118f565b835486529485019460019384019390910190610f35565b3461012a57600036600319011261012a576020600154604051908152f35b3461012a57602036600319011261012a576004356001600160401b03808216820361012a57610fb16020926111f6565b60405191168152f35b3461012a57610fc8366110d9565b90610fd2836113ae565b600281015490926001600160a01b039182169190821561109a576001600160401b0394856001820154164210610c62576003019385855460981c166110885761102f91610b2d61102692610af9338b61130e565b90929192611487565b1603610c3f57805467ffffffffffffffff60981b19164290921660981b67ffffffffffffffff60981b1691909117905533907f847f8fd85298087d02af13b20edb8f1520738e104f0a85649c4b00241dbb103c600080a3005b604051630ed2159360e11b8152600490fd5b6040516316508b5160e31b8152600490fd5b9181601f8401121561012a578235916001600160401b03831161012a576020838186019501011161012a57565b90604060031983011261012a5760043591602435906001600160401b03821161012a57611108916004016110ac565b9091565b600435906001600160a01b038216820361012a57565b602435906001600160a01b038216820361012a57565b602090602060408183019282815285518094520193019160005b828110611160575050505090565b835185529381019392810192600101611152565b60a081019081106001600160401b038211176107e457604052565b90601f801991011681019081106001600160401b038211176107e457604052565b9291926001600160401b0382116107e457604051916111d9601f8201601f19166020018461118f565b82948184528183011161012a578281602093846000960137010152565b6001600160401b039081166000190181811161082f57811660030280821690810361082f576364e621270190811161082f5790565b805490600160401b8210156107e457600182018082558210156112545760005260206000200155565b634e487b7160e01b600052603260045260246000fd5b90604051906020820192308452466040840152606083015260018060a01b031660808201526080815261129c81611174565b51902090565b90815491600160401b8310156107e457600183018082558310156112545760005260206000208260021c01916001600160401b038060c085549360061b169316831b921b1916179055565b908060209392818452848401376000828201840152601f01601f1916010190565b90604051906020820192308452466040840152606083015260018060a01b0316608082015260a080820152600660c0820152651bdc195b995960d21b60e082015260e0815261010081018181106001600160401b038211176107e45760405251902090565b600154811015611254576005906001600052027fb10e2d527612073b26eecdfd717e6a320cf44b4afac2b0732d9fcbe2b7fa0cf60190600090565b6001548110156113c5576113c190611373565b5090565b6040516320762bf960e21b8152600490fd5b6002600054146113e8576002600055565b604051633ee5aeb560e01b8152600490fd5b60405163a9059cbb60e01b60208201526001600160a01b03909216602483015260448083019390935291815260808101916001600160401b038311828410176107e4576114499260405261150c565b565b815191906041830361147c5761147592506020820151906060604084015193015160001a90611574565b9192909190565b505060009160029190565b60048110156114f65780611499575050565b600181036114b35760405163f645eedf60e01b8152600490fd5b600281036114d45760405163fce698f760e01b815260048101839052602490fd5b6003146114de5750565b602490604051906335e2f38360e21b82526004820152fd5b634e487b7160e01b600052602160045260246000fd5b906000602091828151910182855af115611568576000513d61155f57506001600160a01b0381163b155b61153d5750565b604051635274afe760e01b81526001600160a01b039091166004820152602490fd5b60011415611536565b6040513d6000823e3d90fd5b91907f7fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a084116115f857926020929160ff608095604051948552168484015260408301526060820152600092839182805260015afa156115ec5780516001600160a01b038116156115e357918190565b50809160019190565b604051903d90823e3d90fd5b5050506000916003919056fea26469706673582212202b76fa46caeb6722afc3d83e4796087d454d3519a2c2cd8d2c115802a4b1a77c64736f6c63430008180033";
+const V = window.Vendor;
+const ICON_CHECK = "<svg  xmlns=\"http://www.w3.org/2000/svg\"  viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M20 6 9 17l-5-5\" /> </svg>", ICON_MIC = "<svg  xmlns=\"http://www.w3.org/2000/svg\"  viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z\" /> <path d=\"M19 10v2a7 7 0 0 1-14 0v-2\" /> <line x1=\"12\" x2=\"12\" y1=\"19\" y2=\"22\" /> </svg>";
+const $ = id => document.getElementById(id);
+const store = { get(k){ try{return localStorage.getItem(k)}catch(e){return null} }, set(k,v){ try{localStorage.setItem(k,v)}catch(e){} } };
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = ms => new Promise(r => setTimeout(r, reduced ? 0 : ms));
+const enc0 = new TextEncoder(), dec = new TextDecoder();
+const enc = { encode: s => Uint8Array.from(enc0.encode(s)) };
+let online = true, timers = [], last = null, pending = null, lastShare = null, shareCtx = null;
+const media = {};              // image | audio | video -> { type, bytes, url, label }
+const wallet = { eip:null, signer:null, address:null, kind:null };
+
+document.title = APP_NAME;
+document.querySelectorAll("[data-name]").forEach(e => e.textContent = APP_NAME);
+
+const now = () => Date.now()/1000;
+const roundFor = t => Math.max(1, Math.ceil((t - G) / P) + 1);
+const timeOf = r => G + (r - 1) * P;
+const fmt = t => new Date(t * 1000).toLocaleString(undefined, {dateStyle:"full", timeStyle:"short"});
+const fmtDay = t => new Date(t * 1000).toLocaleDateString(undefined, {day:"numeric", month:"short", year:"numeric"});
+const fmtWhen = t => new Date(t * 1000).toLocaleString(undefined, {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"});
+const short = a => a.slice(0,6) + "…" + a.slice(-4);
+const kb = n => n < 1000 ? n + " B" : Math.round(n/1000) + " KB";
+const contract = () => store.get("tc-contract2") || DEFAULT_CONTRACT;
+const usd = v => Number(V.formatUnits(v, 6)).toLocaleString(undefined, {maximumFractionDigits:2});
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const bytesToB64u = b => { let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); };
+const b64uToBytes = s => Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
+function view(id){ for (const s of ["landing","app","sealed","open"]) { $(s).hidden = s !== id; if (s === id) { $(s).classList.remove("enter"); void $(s).offsetWidth; $(s).classList.add("enter"); } } if (id !== "app") document.body.classList.remove("inapp"); scrollTo(0,0); if (window.__lenis) window.__lenis.scrollTo(0, { immediate:true }); }
+
+// ===== sealing: a random key encrypts everything (AES-GCM); drand timelock locks the key =====
+const offlineClient = { options:{}, chain(){ return { baseUrl:DRAND[0], info: async()=>V.defaultChainInfo }; } };
+const MIME = { image:/^image\/(jpeg|png|webp|gif)$/, audio:/^audio\/(mp4|mpeg|aac|webm|ogg|x-m4a|wav)$/, video:/^video\/(mp4|webm|quicktime)$/ };
+function pack(c){
+  const parts = ["image","audio","video"].filter(k => c.media[k]).map(k => ({ kind:k, type:c.media[k].type, len:c.media[k].bytes.length }));
+  const head = enc.encode(JSON.stringify({ v:2, text:c.text, to:c.to, from:c.from, sealedAt:c.sealedAt, parts }));
+  const out = new Uint8Array(4 + head.length + parts.reduce((a,p) => a + p.len, 0));
+  new DataView(out.buffer).setUint32(0, head.length); out.set(head, 4);
+  let o = 4 + head.length; for (const p of parts) { out.set(c.media[p.kind].bytes, o); o += p.len; }
+  return out;
+}
+function unpack(b){
+  const n = new DataView(b.buffer, b.byteOffset).getUint32(0);
+  const h = JSON.parse(dec.decode(b.subarray(4, 4 + n)));
+  const c = { text:String(h.text||""), to:String(h.to||"").slice(0,40), from:String(h.from||"").slice(0,40), sealedAt:Number(h.sealedAt)||0, media:{} };
+  let o = 4 + n;
+  for (const p of (h.parts||[])) {
+    const len = Number(p.len)|0, bytes = b.subarray(o, o + len); o += len;
+    if (MIME[p.kind] && MIME[p.kind].test(p.type)) c.media[p.kind] = { type:p.type, bytes };
+  }
+  return c;
+}
+async function sealAll(content, round){
+  const key = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const k = await crypto.subtle.importKey("raw", key, "AES-GCM", false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name:"AES-GCM", iv }, k, pack(content)));
+  const blob = new Uint8Array(12 + ct.length); blob.set(iv); blob.set(ct, 12);
+  const sealedKey = await V.timelockEncrypt(round, V.Buffer.from(key), offlineClient);
+  return { sealedKey, blob };
+}
+async function unsealKey(sealedKey){
+  const opts = { ...V.defaultChainOptions, chainVerificationParams:{ chainHash:HASH, publicKey:V.defaultChainInfo.public_key } };
+  let err;
+  for (const url of DRAND) {
+    try { return new Uint8Array(await V.timelockDecrypt(sealedKey, new V.HttpChainClient(new V.HttpCachingChain(url, opts), opts))); }
+    catch (e) { err = e; if (/too early/i.test(e.message)) throw e; }
+  }
+  throw err;
+}
+async function openAll(sealedKey, blob){
+  const key = await unsealKey(sealedKey);
+  const k = await crypto.subtle.importKey("raw", key, "AES-GCM", false, ["decrypt"]);
+  return unpack(new Uint8Array(await crypto.subtle.decrypt({ name:"AES-GCM", iv:blob.subarray(0,12) }, k, blob.subarray(12))));
+}
+
+// ===== effects =====
+function confetti(){
+  if (reduced) return;
+  const c = $("fx"), x = c.getContext("2d"); if (!x) return;
+  const W = c.width = innerWidth*devicePixelRatio, H = c.height = innerHeight*devicePixelRatio;
+  const cols = ["#FFE45C","#79EAC0","#FF725E","#BCA7FF","#FFFDF5"];
+  const ps = Array.from({length:140}, () => ({x:W/2, y:H*.45, vx:(Math.random()-.5)*W*.03, vy:-Math.random()*H*.028-H*.006, s:(Math.random()*8+5)*devicePixelRatio, r:Math.random()*6, vr:(Math.random()-.5)*.4, c:cols[Math.random()*cols.length|0]}));
+  let f = 0;
+  (function step(){
+    x.clearRect(0,0,W,H);
+    for (const p of ps){ p.vy += H*.0009; p.x += p.vx; p.y += p.vy; p.r += p.vr; x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.fillStyle=p.c; x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); x.restore(); }
+    if (++f < 150) requestAnimationFrame(step); else x.clearRect(0,0,W,H);
+  })();
+}
+function bubble(el, text){ el.textContent = text; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 1600); }
+function shake(env){ env.classList.remove("shake"); void env.offsetWidth; env.classList.add("shake"); }
+async function breakSeal(env){ env.classList.remove("ready","shake"); env.classList.add("broken"); confetti(); await wait(1100); }
+function humanLeft(t){
+  const s = Math.max(0, t - now());
+  if (s < 60) return Math.ceil(s) + " seconds";
+  if (s < 3600) return Math.ceil(s/60) + " minutes";
+  if (s < 86400*2) return Math.ceil(s/3600) + " hours";
+  if (s < 86400*60) return Math.ceil(s/86400) + " days";
+  if (s < 86400*360) return Math.round(s/86400/30) + " months";
+  const y = Math.round(s/86400/365); return y + (y === 1 ? " year" : " years");
+}
+function countdown(el, t, done){
+  const tick = () => {
+    let s = Math.max(0, Math.round(t - now()));
+    const vals = [["days",86400],["hours",3600],["min",60],["sec",1]].map(([n,u]) => { const v = Math.floor(s/u); s -= v*u; return [n,v]; });
+    if (!el.children.length) el.innerHTML = vals.map(([n,v]) => `<div><b>${v}</b><small>${n}</small></div>`).join("");
+    else vals.forEach(([n,v], i) => { const b = el.children[i].firstChild; if (b.textContent !== String(v)) { b.textContent = v; b.classList.remove("tick"); void b.offsetWidth; b.classList.add("tick"); } });
+    if (t <= now()) { clearInterval(id); done && done(); }
+  };
+  el.innerHTML = ""; const id = setInterval(tick, 1000); timers.push(id); tick();
+}
+const stopTimers = () => { timers.forEach(clearInterval); timers = []; };
+
+// ===== landing demo =====
+{
+  const env = $("demo"); let t = now() + 8, opened = false;
+  setInterval(() => {
+    if (opened) return;
+    const s = Math.max(0, Math.ceil(t - now()));
+    $("demoStamp").innerHTML = s ? `opens in<br>0:0${s}` : "open<br>now";
+    if (!s && !env.classList.contains("ready")) { env.classList.add("ready"); $("demoHint").textContent = "It's time! Tap the bow."; }
+  }, 250);
+  $("demoSeal").addEventListener("click", async () => {
+    if (opened) return;
+    if (t > now()) { shake(env); bubble($("demoBubble"), "Not yet. " + Math.ceil(t - now()) + "s to go"); return; }
+    opened = true; await breakSeal(env);
+    env.querySelector(".letter").innerHTML = "<b style='font:400 14px 'Instrument Serif',Georgia,serif'>Hi, future you.</b><br>You waited. The $20 is yours.";
+    $("demoHint").textContent = "That's how it feels on the day.";
+    setTimeout(() => { env.className = "env closed"; env.querySelector(".letter").innerHTML = "<i></i><i></i><i></i><i></i>"; t = now() + 8; opened = false; $("demoHint").textContent = "Try it: tap the bow"; }, 5000);
+  });
+}
+
+// ===== wallet =====
+function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("load failed")); document.head.appendChild(s); }); }
+async function useProvider(eip, kind){
+  const accts = await eip.request({ method:"eth_requestAccounts" });
+  const hex = "0x" + CHAIN_ID.toString(16);
+  try { await eip.request({ method:"wallet_switchEthereumChain", params:[{ chainId:hex }] }); }
+  catch (e) {
+    if (e.code !== 4902 && !/unrecognized|not added|unsupported/i.test(e.message||"")) throw e;
+    await eip.request({ method:"wallet_addEthereumChain", params:[{ chainId:hex, chainName:"Base Sepolia", nativeCurrency:{name:"Sepolia Ether",symbol:"ETH",decimals:18}, rpcUrls:[RPC], blockExplorerUrls:[EXPLORER] }] });
+  }
+  wallet.eip = eip; wallet.kind = kind; store.set("tc-kind", kind);
+  wallet.signer = await new V.BrowserProvider(eip).getSigner();
+  wallet.address = await wallet.signer.getAddress() || accts[0];
+  if (eip.on) eip.on("accountsChanged", a => { if (!a || !a.length) disconnect(); else { wallet.address = a[0]; paintWallet(); } });
+  paintWallet();
+}
+let resolveConnect = null;
+function askConnect(why){
+  return new Promise((res, rej) => {
+    if (wallet.signer) return res(wallet.signer);
+    if (!online) return rej(new Error("preview"));
+    resolveConnect = { res, rej };
+    openSheet(why);
+  });
+}
+function openSheet(why){
+  $("sheetMsg").textContent = ""; $("sheetMsg").className = "msg";
+  $("sheetText").textContent = why || "Needed to seal on Base, add USDC or claim a gift. Opening a message never needs it.";
+  $("sheetChoices").hidden = !!wallet.address; $("sheetConnected").hidden = !wallet.address; $("useDemo").hidden = online;
+  $("sheetTitle").textContent = wallet.address ? "Connected" : "Connect";
+  $("sheet").hidden = false;
+}
+function closeSheet(){ $("sheet").hidden = true; if (resolveConnect && !wallet.signer) { resolveConnect.rej(new Error("cancelled")); } resolveConnect = null; }
+async function connectWith(kind){
+  const m = $("sheetMsg"); m.className = "msg";
+  if (!online) { m.className = "msg bad"; m.textContent = "Sign-in works on the live site, not in this preview."; return; }
+  try {
+    m.textContent = "Connecting…";
+    let eip;
+    if (kind === "base") {
+      if (!window.BaseAccount) await loadScript("baseaccount.js");
+      eip = window.BaseAccount.createBaseAccountSDK({ appName: APP_NAME, appChainIds:[CHAIN_ID] }).getProvider();
+    } else {
+      if (!window.ethereum) { m.className = "msg bad"; m.textContent = "No wallet app found here. Open this page inside Coinbase Wallet or MetaMask, or use Sign in with Base."; return; }
+      eip = window.ethereum;
+    }
+    await useProvider(eip, kind);
+    m.textContent = "";
+    const r = resolveConnect; resolveConnect = null; $("sheet").hidden = true;
+    if (r) r.res(wallet.signer); else enterApp("home");
+  } catch (e) { m.className = "msg bad"; m.textContent = friendly(e); }
+}
+function disconnect(){
+  if (wallet.kind === "base" && wallet.eip && wallet.eip.disconnect) wallet.eip.disconnect().catch(() => {});
+  Object.assign(wallet, { eip:null, signer:null, address:null, kind:null }); store.set("tc-kind", ""); paintWallet(); $("sheet").hidden = true; if (!$("app").hidden) leaveApp();
+}
+async function usdcBalance(addr){ try { return await new V.Contract(USDC, ERC20, new V.JsonRpcProvider(RPC, CHAIN_ID, { staticNetwork:true })).balanceOf(addr); } catch (e) { return null; } }
+async function paintWallet(){
+  const b = $("connectBtn");
+  b.innerHTML = wallet.address ? `<span class="dot"></span> ${esc(short(wallet.address))}` : "Connect";
+  $("sheetAddr").textContent = wallet.address ? short(wallet.address) : "";
+  if (wallet.address) {
+    const bal = await usdcBalance(wallet.address);
+    const t = bal == null ? "" : "You have " + usd(bal) + " test USDC.";
+    $("sheetBal").textContent = t; $("giftText").textContent = (t ? t + " " : "") + "Held on Base until the day. Whoever has the link can claim it from then.";
+  }
+}
+$("connectBtn").addEventListener("click", () => signedIn() ? enterApp("home") : openSheet());
+$("useBase").addEventListener("click", () => connectWith("base"));
+$("useInjected").addEventListener("click", () => connectWith("injected"));
+$("disconnect").addEventListener("click", disconnect);
+$("sheetClose").addEventListener("click", closeSheet);
+$("sheet").addEventListener("click", e => { if (e.target === $("sheet")) closeSheet(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden) closeSheet(); });
+
+// ===== attachments =====
+function used(){ return Object.values(media).reduce((a,m) => a + m.bytes.length, 0); }
+function paintMedia(){
+  const icons = { audio: ICON_MIC };
+  $("items").innerHTML = ["image","audio","video"].filter(k => media[k]).map(k => {
+    const m = media[k];
+    const thumb = k === "image" ? `<img src="${m.url}" alt="">` : k === "video" ? `<video src="${m.url}" muted playsinline></video>` : `<span class="ic">${icons.audio}</span>`;
+    return `<div class="item">${thumb}<div><b>${esc(m.label)}</b>${kb(m.bytes.length)}</div><button type="button" data-k="${k}" aria-label="Remove">×</button></div>`;
+  }).join("");
+  for (const k of ["image","audio","video"]) $("add" + k[0].toUpperCase() + k.slice(1)).classList.toggle("on", !!media[k]);
+  const u = used();
+  $("meterBox").hidden = !u; $("meter").style.width = Math.min(100, u / (CHUNK*MAX_CHUNKS - 4000) * 100) + "%";
+  $("space").textContent = u ? kb(u) + " of attachments." : "";
+  if (u && $("w-link").checked) $("w-base").checked = true;
+  paintTaps();
+}
+$("items").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; URL.revokeObjectURL(media[b.dataset.k].url); delete media[b.dataset.k]; paintMedia(); });
+function setMedia(kind, blob, label){
+  return blob.arrayBuffer().then(buf => {
+    if (media[kind]) URL.revokeObjectURL(media[kind].url);
+    const type = (blob.type || "").split(";")[0];
+    media[kind] = { type, bytes:new Uint8Array(buf), url:URL.createObjectURL(blob), label };
+    paintMedia();
+  });
+}
+const sayMedia = (t, bad) => { $("sealMsg").className = bad ? "msg bad" : "msg"; $("sealMsg").textContent = t; };
+
+// photo: shrink it until it fits
+async function addPhoto(file){
+  sayMedia("Preparing your photo…");
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+    let dim = 1600, q = 0.82, out;
+    for (let tries = 0; tries < 10; tries++) {
+      const s = Math.min(1, dim / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth*s); c.height = Math.round(img.naturalHeight*s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      out = await new Promise(r => c.toBlob(r, "image/jpeg", q));
+      if (out && out.size <= LIMITS.image) break;
+      if (q > 0.6) q -= 0.1; else dim = Math.round(dim * 0.8);
+    }
+    URL.revokeObjectURL(img.src);
+    if (!out || out.size > LIMITS.image) throw new Error("too big");
+    await setMedia("image", out, "Photo"); sayMedia("");
+  } catch (e) { sayMedia("That photo couldn't be added. Try another one.", true); }
+}
+// recording voice or video
+let rec = null;
+function pickMime(kind){
+  const list = kind === "audio" ? ["audio/mp4","audio/webm;codecs=opus","audio/webm"] : ["video/mp4","video/webm;codecs=vp8,opus","video/webm"];
+  return list.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
+}
+async function record(kind){
+  if (rec) return;
+  const max = kind === "audio" ? 60 : 10;
+  let stream;
+  try {
+    if (!navigator.mediaDevices || !window.MediaRecorder) throw new Error("no recorder");
+    stream = await navigator.mediaDevices.getUserMedia(kind === "audio" ? { audio:true } : { audio:true, video:{ width:{ideal:480}, height:{ideal:480}, facingMode:"user" } });
+  } catch (e) { $("file" + (kind === "audio" ? "Audio" : "Video")).click(); return; }
+  const mime = pickMime(kind);
+  const mr = new MediaRecorder(stream, { mimeType: mime || undefined, audioBitsPerSecond: kind === "audio" ? 24000 : 32000, videoBitsPerSecond: kind === "video" ? 360000 : undefined });
+  const chunks = [], start = Date.now();
+  rec = { mr, stream, kind };
+  $("rec").hidden = false; $("recView").hidden = kind !== "video";
+  if (kind === "video") { $("recView").srcObject = stream; $("recView").play().catch(() => {}); }
+  mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+  mr.onstop = async () => {
+    stream.getTracks().forEach(t => t.stop()); $("recView").srcObject = null; $("rec").hidden = true; clearInterval(rec.tick); rec = null;
+    const blob = new Blob(chunks, { type: (mr.mimeType || mime || (kind === "audio" ? "audio/mp4" : "video/mp4")).split(";")[0] });
+    if (blob.size > LIMITS[kind]) { sayMedia(`That ${kind === "audio" ? "voice note" : "video"} came out too big. Try a shorter one.`, true); return; }
+    await setMedia(kind, blob, kind === "audio" ? `Voice note, ${Math.round((Date.now()-start)/1000)}s` : `Video, ${Math.round((Date.now()-start)/1000)}s`);
+  };
+  rec.tick = setInterval(() => { const s = Math.round((Date.now()-start)/1000); $("recText").textContent = `Recording ${s}s of ${max}s`; if (s >= max) mr.stop(); }, 250);
+  mr.start(1000);
+}
+$("recStop").addEventListener("click", () => rec && rec.mr.state !== "inactive" && rec.mr.stop());
+$("addImage").addEventListener("click", () => $("fileImage").click());
+$("addAudio").addEventListener("click", () => { const v = $("voice"); if (v.hidden) { v.hidden = false; voiceReset(); v.classList.add("enter"); } else { voiceReset(); v.hidden = true; } });
+$("addVideo").addEventListener("click", () => record("video"));
+$("fileImage").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) addPhoto(f); });
+for (const kind of ["audio","video"]) {
+  $("file" + (kind === "audio" ? "Audio" : "Video")).addEventListener("change", async e => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    if (!MIME[kind].test((f.type||"").split(";")[0])) { sayMedia("That file type isn't supported.", true); return; }
+    if (f.size > LIMITS[kind]) { sayMedia(kind === "audio" ? "That voice note is too long. Up to about a minute fits." : "That video is too big. A 10-second clip recorded here fits; files from your camera roll are usually much bigger.", true); return; }
+    await setMedia(kind, f, kind === "audio" ? "Voice note" : "Video"); sayMedia("");
+  });
+}
+
+// ===== composer =====
+const presets = [["2 minutes",120],["1 day",86400],["1 month",30*86400],["1 year",365*86400],["10 years",3652*86400]];
+const ideas = [
+  ["Future me", "Me", "Me, today", 365*86400, "Dear future me,\n\nRight now I'm worried about… and hoping for…"],
+  ["Their 18th birthday", "", "", 18*365*86400, "Happy 18th! When you were small, you…"],
+  ["Our anniversary", "", "", 365*86400, "One year ago today…"],
+  ["Graduation day", "", "", 3*365*86400, "You did it. I knew you would because…"],
+  ["A prediction", "Everyone", "", 5*365*86400, "My prediction for five years from now:"],
+  ["New Year's Eve", "", "", null, "As this year ends, I want you to know…"]
+];
+const toLocalInput = t => { const d = new Date(t*1000); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,16); };
+function setWhen(t, btn){ $("when").value = toLocalInput(t); updateWhen(); if (btn) btn.setAttribute("aria-pressed","true"); }
+function updateWhen(){
+  for (const b of $("chips").children) b.setAttribute("aria-pressed","false");
+  const t = new Date($("when").value).getTime()/1000;
+  $("whenText").textContent = isNaN(t) ? "" : "Opens " + fmt(timeOf(roundFor(t))) + ", in about " + humanLeft(t) + ".";
+}
+$("chips").innerHTML = presets.map(([n,s]) => `<button type="button" data-s="${s}" aria-pressed="false">${n}</button>`).join("");
+$("chips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setWhen(Math.floor(now()) + Number(b.dataset.s), b); });
+$("when").addEventListener("input", updateWhen);
+$("text").addEventListener("input", () => { $("left").textContent = 1500 - $("text").value.length; });
+$("ideas").innerHTML = ideas.map(([n],i) => `<button type="button" class="chip" data-i="${i}">${n}</button>`).join("");
+$("ideas").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  const [, to, from, secs, text] = ideas[b.dataset.i];
+  if (to) $("toName").value = to; if (from) $("fromName").value = from;
+  if (!$("text").value.trim()) { $("text").value = text; $("left").textContent = 1500 - text.length; }
+  if (secs) setWhen(Math.floor(now()) + secs); else { const y = new Date().getFullYear(); setWhen(new Date(y, 11, 31, 23, 59).getTime()/1000); }
+  $("write").scrollIntoView({behavior: reduced ? "auto" : "smooth"});
+});
+function giftUnits(){ const v = $("gift").value.trim().replace(",", "."); if (!v) return 0n; if (!/^\d+(\.\d{1,6})?$/.test(v)) return null; return V.parseUnits(v, 6); }
+function paintTaps(){
+  const base = $("w-base").checked;
+  if (!base) { $("taps").textContent = ""; return; }
+  const parts = Math.max(1, Math.ceil((used() + 3000) / CHUNK)), g = giftUnits();
+  const n = parts + (g && g > 0n ? 1 : 0);
+  $("taps").textContent = online ? `Takes ${n} ${n === 1 ? "tap" : "taps"} to confirm in your wallet.` : "";
+}
+$("gift").addEventListener("input", () => { if (giftUnits() > 0n) $("w-base").checked = true; paintTaps(); });
+for (const r of document.querySelectorAll("input[name=where]")) r.addEventListener("change", paintTaps);
+
+function refreshBase(){
+  $("addrNow").textContent = contract() || "none yet";
+  $("baseText").textContent = !online ? "In this preview, sealing is real but nothing is saved." : contract() ? "Kept on the blockchain for good. Photos, voice, video and USDC go here." : "Needs the one-time set-up at the bottom of this page first.";
+  paintTaps();
+}
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = $("sealMsg"), text = $("text").value.trim();
+  msg.className = "msg"; msg.textContent = "";
+  const t = new Date($("when").value).getTime()/1000, gift = giftUnits(), base = $("w-base").checked;
+  const bad = s => { msg.className = "msg bad"; msg.textContent = s; };
+  if (!text && !used()) return bad("Write something or add a photo, voice note or video.");
+  if (isNaN(t) || t < now() + 60) return bad("Pick a time at least a minute from now.");
+  if (gift === null) return bad("Check the USDC amount, like 5 or 2.50.");
+  if (!base && (used() || gift > 0n)) return bad("Photos, voice, video and USDC need “On Base”.");
+  if (base && online && !contract()) return bad("Do the one-time set-up at the bottom of this page first.");
+  const round = roundFor(t);
+  const content = { text, to:$("toName").value.trim().slice(0,40), from:$("fromName").value.trim().slice(0,40), sealedAt:Math.floor(now()), media:{...media} };
+  $("seal").disabled = true; $("seal").innerHTML = '<span class="spin"></span> Wrapping'; msg.textContent = "Locking it with drand…";
+  try {
+    const { sealedKey, blob } = await sealAll(content, round);
+    let link = "", facts = "";
+    if (!base) {
+      link = location.origin + location.pathname + "#m=" + round + "." + bytesToB64u(enc.encode(sealedKey)) + "." + bytesToB64u(blob);
+      facts = "Kept inside the link. Anyone with it can open it on the day, and nobody before.";
+    } else if (online) {
+      const r = await saveOnBase(sealedKey, blob, round, gift, s => msg.textContent = s, content.to);
+      link = r.link; facts = r.facts;
+    }
+    last = { round, content, gift: gift || 0n };
+    if (app.demo) app.sent.unshift({ addr:"0x0000000000000000000000000000000000c0ffee", id:String(100 + app.sent.length), label: content.to ? "To " + content.to : "New message", createdAt:Math.floor(now()), unlockTime:timeOf(round), amount:gift || 0n, settled:false, complete:true, key:"demo" });
+    for (const k of Object.keys(media)) delete media[k];
+    $("form").reset(); $("left").textContent = 1500; paintMedia(); setWhen(Math.floor(now()) + 365*86400, $("chips").children[3]);
+    msg.textContent = "";
+    await showSealed(round, gift || 0n, link, facts);
+    if (base) xpPop(50 + (gift > 0n ? 25 : 0));
+  } catch (err) { if (err.message !== "paused") bad(friendly(err)); if (/not enough usdc/i.test(err.message||"")) openFunds(); }
+  finally { $("seal").disabled = false; $("seal").textContent = "Wrap it"; }
+});
+
+async function saveOnBase(sealedKey, blob, round, gift, say, label){
+  const signer = await askConnect("Connect to seal this on Base.");
+  const c = new V.Contract(contract(), ABI, signer);
+  const keyBytes = enc.encode(sealedKey);
+  const contentHash = V.keccak256(V.AbiCoder.defaultAbiCoder().encode(["bytes","bytes"], [keyBytes, blob]));
+  const parts = []; for (let i = 0; i < Math.max(1, blob.length); i += CHUNK) parts.push(blob.subarray(i, i + CHUNK));
+  if (parts.length > MAX_CHUNKS) throw new Error("too much");
+  const claim = V.Wallet.createRandom(); // the link key: claims the gift and signs the read receipt
+  if (gift > 0n) {
+    const bal = await usdcBalance(wallet.address);
+    if (bal != null && bal < gift) throw new Error("not enough usdc");
+    const token = new V.Contract(USDC, ERC20, signer);
+    if ((await token.allowance(wallet.address, contract())) < gift) {
+      say("Allow the USDC in your wallet (tap 1)…");
+      await (await token.approve(contract(), gift)).wait();
+    }
+  }
+  say(parts.length > 1 ? `Saving part 1 of ${parts.length}…` : "Saving on Base…");
+  const rc = await (await c.create(keyBytes, parts[0], parts.length, contentHash, round, gift, claim.address)).wait();
+  const ev = rc.logs.map(l => { try { return c.interface.parseLog(l); } catch (e) { return null; } }).find(x => x && x.name === "CapsuleCreated");
+  const id = ev.args.id.toString();
+  saveMine(contract(), id, { to: label || "", key: claim.privateKey.slice(2) });
+  pending = { c, id, parts, next:1, say, link: location.origin + location.pathname + "#b=" + contract() + "-" + id + "." + claim.privateKey.slice(2), tx: rc.hash };
+  await finishParts();
+  const p = pending; pending = null;
+  return { link: p.link, facts: `Kept on Base Sepolia as message #${esc(id)}${parts.length > 1 ? `, in ${parts.length} parts` : ""}. <a href="${EXPLORER}/tx/${esc(p.tx)}">See it on the blockchain</a>.` + (gift > 0n ? " The link holds the key to the gift, so share it only with them." : " When they open it, they can send you a read receipt.") };
+}
+async function finishParts(){
+  const p = pending;
+  try {
+    while (p.next < p.parts.length) {
+      p.say(`Saving part ${p.next + 1} of ${p.parts.length}…`);
+      await (await p.c.addChunk(p.id, p.parts[p.next])).wait();
+      p.next++;
+    }
+    $("resume").hidden = true;
+  } catch (e) {
+    $("resume").hidden = false;
+    $("sealMsg").className = "msg bad";
+    $("sealMsg").textContent = `Saved ${p.next} of ${p.parts.length} parts. ${friendly(e)} Tap Finish saving to carry on. Don't close this page.`;
+    throw new Error("paused");
+  }
+}
+$("resume").addEventListener("click", async () => {
+  if (!pending) return;
+  $("resume").disabled = true;
+  try {
+    await finishParts();
+    const p = pending; pending = null;
+    await showSealed(last.round, last.gift, p.link, `Kept on Base Sepolia as message #${esc(p.id)}, in ${p.parts.length} parts.`);
+  } catch (e) {} finally { $("resume").disabled = false; }
+});
+
+async function showSealed(round, gift, link, facts){
+  stopTimers(); view("sealed");
+  const env = $("sealEnv"); env.className = "env open nos"; $("sealedInfo").hidden = true;
+  $("sealGift").hidden = !(gift > 0n); $("sealGift").textContent = gift > 0n ? usd(gift) + " USDC inside" : "";
+  await wait(500); env.className = "env closed nos";
+  await wait(600); env.className = "env closed stamping";
+  await wait(550);
+  $("sealedInfo").hidden = false;
+  $("sealedWhen").textContent = "Opens " + fmt(timeOf(round)) + ".";
+  countdown($("sealedCount"), timeOf(round));
+  $("shareBox").hidden = !online; $("previewFacts").hidden = online;
+  $("shareBtnPreview").hidden = online;
+  if (!online) lastShare = { link: location.origin + location.pathname + "#b=sample", unlock:timeOf(round), gift: gift > 0n, demo:true };
+  $("link").value = link; $("sealedFacts").innerHTML = facts;
+  lastShare = { link, unlock:timeOf(round), gift: gift > 0n, inLink: /#m=/.test(link) };
+  $("toApp").hidden = !signedIn();
+}
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("link").value); toast("Link copied"); $("copyMsg").textContent = "Send it in a text, an X message or an email."; }
+  catch (e) { $("link").select(); $("copyMsg").textContent = "Press and hold the link to copy it."; }
+});
+$("peekBefore").addEventListener("click", () => { if (!last) return; stopTimers(); showOpen({ round:last.round, gift:{ amount:last.gift, settled:false }, preview:last.content, facts:"This is what they see until the day." }); });
+$("peekOn").addEventListener("click", () => { if (!last) return; stopTimers(); showOpen({ round:last.round, gift:{ amount:last.gift, settled:false }, preview:last.content, previewOpen:true, facts:"A preview of the day it opens." }); });
+const home = quiet => { stopTimers(); if (/^#[mb]=/.test(location.hash)) history.replaceState(null, "", location.pathname); if (!quiet) view("landing"); };
+$("again").addEventListener("click", () => { if (signedIn()) { home(true); enterApp("create"); } else { home(); $("write").scrollIntoView(); } });
+$("mine").addEventListener("click", () => { if (signedIn()) { home(true); enterApp(app.tab === "create" ? "home" : app.tab); } else { home(); $("write").scrollIntoView(); } });
+$("home").addEventListener("click", e => { e.preventDefault(); if (signedIn()) { home(true); enterApp("home"); } else home(); });
+
+function friendly(e){
+  const m = (e && (e.shortMessage || e.reason || e.message)) || String(e);
+  if (/user (rejected|denied)|ACTION_REJECTED|rejected the request|4001/i.test(m)) return "You cancelled in your wallet.";
+  if (/insufficient funds/i.test(m)) return "Your wallet needs a little free test ETH on Base Sepolia first.";
+  if (/not enough usdc/i.test(m)) return "Your wallet doesn't have that much test USDC.";
+  if (/cancelled/i.test(m)) return "You'll need to connect a wallet for this.";
+  if (/preview/i.test(m)) return "This works on the live site.";
+  if (/too much/i.test(m)) return "That's too much to fit. Try a shorter video.";
+  if (/UnlockTooSoon/.test(m)) return "Pick a time at least a minute from now.";
+  if (/load failed/i.test(m)) return "Sign in with Base couldn't load. Check your connection.";
+  return "Something went wrong: " + m.slice(0, 140);
+}
+
+// ===== opening =====
+function renderLetter(c, t){
+  $("letterMeta").textContent = (c.sealedAt ? "Written " + fmtDay(c.sealedAt) + " · " : "") + "Opened " + fmtDay(Math.max(t, Math.min(now(), t + 1e12)));
+  $("letterTo").textContent = c.to ? "To " + c.to : "";
+  $("letterBody").textContent = c.text;
+  $("letterSign").textContent = c.from ? "From " + c.from : "";
+  const box = $("letterMedia"); box.textContent = "";
+  for (const k of ["image","video","audio"]) {
+    const m = c.media[k]; if (!m) continue;
+    const el = document.createElement(k === "image" ? "img" : k);
+    el.src = URL.createObjectURL(new Blob([m.bytes], { type:m.type }));
+    if (k === "image") el.alt = "Photo from the sender";
+    else { el.controls = true; el.setAttribute("playsinline", ""); el.preload = "metadata"; }
+    box.appendChild(el);
+  }
+  $("letterWrap").hidden = false;
+}
+function paintGift(o, unlockedNow){
+  const g = o.gift, card = $("giftCard");
+  card.hidden = !(g && g.amount > 0n);
+  $("openGift").hidden = card.hidden;
+  if (card.hidden) return;
+  $("openGift").textContent = usd(g.amount) + " USDC inside";
+  $("claimBtn").hidden = true; $("reclaimBtn").hidden = true; $("giftMsg").textContent = "";
+  $("giftTitle").textContent = usd(g.amount) + " USDC inside";
+  if (g.settled) { $("giftNote").textContent = "This gift has already been claimed."; return; }
+  if (!unlockedNow) { $("giftNote").textContent = "It can be claimed on the day it opens."; return; }
+  if (o.preview) { $("giftNote").textContent = "On the day, they tap Claim and it goes to their wallet."; return; }
+  if (!o.claimKey) { $("giftNote").textContent = "This link doesn't hold the gift key, so it can't claim the USDC."; }
+  else { $("giftNote").textContent = "It's yours. Connect a wallet and claim it."; $("claimBtn").hidden = false; $("claimBtn").textContent = "Claim " + usd(g.amount) + " USDC"; }
+  if (wallet.address && o.creator && wallet.address.toLowerCase() === o.creator.toLowerCase() && now() >= o.unlockTime + 365*86400) $("reclaimBtn").hidden = false;
+}
+function paintRead(o, opened){
+  const card = $("readCard"); card.hidden = true; $("readMsg").textContent = "";
+  if (!opened) return;
+  if (o.preview) { card.hidden = false; $("readTitle").textContent = "They can tell you they opened it"; $("readNote").textContent = "On the day, they tap one button and your Sent tab shows when they opened it."; $("receiptBtn").hidden = true; return; }
+  if (!o.addr || o.mine || !o.claimKey) return;
+  const giftWaiting = o.gift && o.gift.amount > 0n && !o.gift.settled;
+  card.hidden = false; $("receiptBtn").hidden = false;
+  if (o.openedAt) { $("readTitle").textContent = "They know you opened it"; $("readNote").textContent = "A read receipt was sent " + fmtDay(o.openedAt) + "."; $("receiptBtn").hidden = true; return; }
+  $("readTitle").textContent = "Let them know you opened it";
+  $("readNote").textContent = giftWaiting ? "Claiming the gift tells them too. Or send just a read receipt; it takes one tap in a wallet and shows which wallet opened it." : "Sends a read receipt on Base. It takes one tap in a wallet and shows which wallet opened it.";
+}
+$("receiptBtn").addEventListener("click", async () => {
+  const o = current, m = $("readMsg"); m.className = "msg"; $("receiptBtn").disabled = true;
+  try {
+    const signer = await askConnect("Connect a wallet to send the read receipt.");
+    m.textContent = "Sending…";
+    const c = new V.Contract(o.addr, ABI, signer);
+    const sig = await new V.Wallet("0x" + o.claimKey).signMessage(V.getBytes(await c.openDigest(o.id, wallet.address)));
+    await (await c.markOpened(o.id, sig)).wait();
+    o.openedAt = Math.floor(now()); paintRead(o, true); toast("Read receipt sent");
+  } catch (e) { m.className = "msg bad"; m.textContent = /AlreadyOpened/.test(e.message||"") ? "They've already been told you opened it." : friendly(e); }
+  finally { $("receiptBtn").disabled = false; }
+});
+let current = null;
+function showOpen(o){
+  current = o; view("open");
+  $("mine").textContent = signedIn() ? "Back to my messages" : "Seal my own";
+  const env = $("openEnv"), t = timeOf(o.round);
+  env.className = "env closed"; $("letterWrap").hidden = true; $("openCount").hidden = false;
+  $("openStamp").innerHTML = "opens<br>" + esc(fmtDay(t));
+  $("openFacts").innerHTML = o.facts || "";
+  $("openMsg").className = "msg"; $("openMsg").textContent = "";
+  paintGift(o, false); paintRead(o, false);
+  let ready = false;
+  const reveal = async () => {
+    $("openMsg").textContent = "Unwrapping…";
+    try {
+      const c = o.preview ? o.preview : await o.load();
+      $("openMsg").textContent = ""; $("openCount").hidden = true; $("openWhen").textContent = "";
+      await breakSeal(env);
+      $("openTitle").textContent = "Surprise!";
+      renderLetter(c, t);
+      paintRead(o, true);
+      if (o.addr) { if (o.mine) saveMine(o.addr, o.id, c.to ? { to:c.to } : {}); else if (c.from) saveRecv(o.addr, o.id, { label:"From " + c.from }); }
+      paintGift(o, true);
+    } catch (e) {
+      if (/too early/i.test(e.message)) { $("openMsg").textContent = "Almost… one more moment."; setTimeout(reveal, 4000); }
+      else { paintGift(o, true); $("openMsg").className = "msg bad"; $("openMsg").textContent = e.message === "tampered" ? "This message doesn't match what was sealed on Base, so it won't be shown." : e.message === "incomplete" ? "This message wasn't fully saved by the sender." : "Couldn't break the seal right now. Check your connection and try again."; ready = true; env.classList.add("ready"); }
+    }
+  };
+  const becomeReady = () => {
+    $("openCount").hidden = true; ready = true; env.classList.add("ready");
+    $("openTitle").textContent = "It's time.";
+    $("openWhen").textContent = "Tap the bow to unwrap it.";
+  };
+  $("openSeal").onclick = () => {
+    if (ready) { ready = false; reveal(); }
+    else if (t > now()) { shake(env); bubble($("openBubble"), "Not yet. " + humanLeft(t) + " to go"); }
+  };
+  if (o.previewOpen) becomeReady();
+  else if (t > now()) {
+    $("openTitle").textContent = "Not yet.";
+    $("openWhen").textContent = "A gift is waiting for you. It opens " + fmt(t) + ".";
+    countdown($("openCount"), t, becomeReady);
+  } else becomeReady();
+}
+$("claimBtn").addEventListener("click", async () => {
+  const o = current, m = $("giftMsg"); m.className = "msg";
+  $("claimBtn").disabled = true;
+  try {
+    const signer = await askConnect("Connect the wallet that should receive the USDC.");
+    m.textContent = "Claiming…";
+    const c = new V.Contract(o.addr, ABI, signer);
+    const digest = await c.claimDigest(o.id, wallet.address);
+    const sig = await new V.Wallet("0x" + o.claimKey).signMessage(V.getBytes(digest));
+    await (await c.claim(o.id, sig)).wait();
+    o.gift.settled = true; if (!o.openedAt) o.openedAt = Math.floor(now()); paintRead(o, true); $("claimBtn").hidden = true; confetti();
+    m.className = "msg ok"; m.textContent = usd(o.gift.amount) + " USDC sent to " + short(wallet.address) + ".";
+    $("giftNote").textContent = "Claimed.";
+  } catch (e) { m.className = "msg bad"; m.textContent = /AlreadySettled/.test(e.message||"") ? "This gift has already been claimed." : friendly(e); }
+  finally { $("claimBtn").disabled = false; }
+});
+$("reclaimBtn").addEventListener("click", async () => {
+  const o = current, m = $("giftMsg");
+  try { m.className = "msg"; m.textContent = "Taking it back…"; await (await new V.Contract(o.addr, ABI, wallet.signer).reclaim(o.id)).wait(); o.gift.settled = true; $("reclaimBtn").hidden = true; m.className = "msg ok"; m.textContent = "The USDC is back in your wallet."; }
+  catch (e) { m.className = "msg bad"; m.textContent = friendly(e); }
+});
+
+async function openFromHash(){
+  const h = location.hash.slice(1);
+  try {
+    if (h.startsWith("m=")) {
+      const [r, k, b] = h.slice(2).split(".");
+      const round = Number(r); if (!Number.isInteger(round) || round < 1 || !k || !b) throw 0;
+      const sealedKey = dec.decode(b64uToBytes(k)), blob = b64uToBytes(b);
+      showOpen({ round, load: () => openAll(sealedKey, blob), facts:"This message travels inside its link." });
+      return true;
+    }
+    if (h.startsWith("b=")) {
+      const [loc, key] = h.slice(2).split(".");
+      const [addr, id] = loc.split("-");
+      if (!/^0x[0-9a-fA-F]{40}$/.test(addr) || !/^\d+$/.test(id) || (key && !/^[0-9a-fA-F]{64}$/.test(key))) throw 0;
+      view("open"); $("openTitle").textContent = "One moment…"; $("openWhen").textContent = "Fetching it from Base."; $("openCount").hidden = true; $("giftCard").hidden = true;
+      const c = new V.Contract(addr, ABI, new V.JsonRpcProvider(RPC, CHAIN_ID, { staticNetwork:true }));
+      const g = await c.get(id);
+      const load = async () => {
+        if (Number(g.chunksAdded) < Number(g.totalChunks)) throw new Error("incomplete");
+        const blocks = [...new Set((await c.chunkBlocks(id)).map(Number))];
+        const created = (await c.queryFilter(c.filters.CapsuleCreated(id), blocks[0], blocks[0]))[0];
+        const parts = [];
+        for (const b of blocks) for (const ev of await c.queryFilter(c.filters.ChunkAdded(id), b, b)) parts[Number(ev.args.index)] = V.getBytes(ev.args.data);
+        const total = parts.reduce((a,p) => a + p.length, 0), blob = new Uint8Array(total);
+        let off = 0; for (const p of parts) { blob.set(p, off); off += p.length; }
+        const keyBytes = V.getBytes(created.args.sealedKey);
+        if (V.keccak256(V.AbiCoder.defaultAbiCoder().encode(["bytes","bytes"], [keyBytes, blob])) !== g.contentHash) throw new Error("tampered");
+        return openAll(dec.decode(keyBytes), blob);
+      };
+      const mineToo = !!wallet.address && g.creator.toLowerCase() === wallet.address.toLowerCase();
+      if (!mineToo) saveRecv(addr, id, key ? { key } : {});
+      showOpen({ round:Number(g.drandRound), load, addr, id, mine:mineToo, claimKey:key || null, creator:g.creator, unlockTime:Number(g.unlockTime), openedAt:Number(g.openedAt),
+        gift:{ amount:g.amount, settled:g.settled },
+        facts:`Kept on Base Sepolia as message #${esc(id)}. <a href="${EXPLORER}/address/${esc(addr)}">See it on the blockchain</a>.` });
+      return true;
+    }
+  } catch (e) {
+    view("open"); $("openTitle").textContent = "Hmm."; $("openWhen").textContent = ""; $("openCount").hidden = true; $("giftCard").hidden = true;
+    $("openMsg").className = "msg bad"; $("openMsg").textContent = "This link looks broken, or the message wasn't found. Ask the sender to copy it again.";
+    return true;
+  }
+  return false;
+}
+
+// ===== one-time set-up =====
+$("deploy").addEventListener("click", async () => {
+  const m = $("setupMsg"); m.className = "msg";
+  if (!online) { m.className = "msg bad"; m.textContent = "Set-up works on the live site."; return; }
+  $("deploy").disabled = true;
+  try {
+    const signer = await askConnect("Connect a wallet with free test ETH to put the contract on Base Sepolia.");
+    m.textContent = "Confirm in your wallet…";
+    const data = BYTECODE + V.AbiCoder.defaultAbiCoder().encode(["address"], [USDC]).slice(2);
+    const tx = await signer.sendTransaction({ data });
+    m.textContent = "Putting it on Base Sepolia…";
+    const rc = await tx.wait();
+    store.set("tc-contract2", rc.contractAddress); refreshBase();
+    m.className = "msg ok"; m.innerHTML = `Done. Your contract is at <code>${esc(rc.contractAddress)}</code>.`;
+  } catch (e) { m.className = "msg bad"; m.textContent = friendly(e); }
+  finally { $("deploy").disabled = false; }
+});
+$("addrSave").addEventListener("click", () => {
+  const a = $("addrIn").value.trim(), m = $("setupMsg");
+  if (!/^0x[0-9a-fA-F]{40}$/.test(a)) { m.className = "msg bad"; m.textContent = "That doesn't look like a contract address."; return; }
+  store.set("tc-contract2", a); refreshBase(); m.className = "msg ok"; m.textContent = "Saved.";
+});
+
+
+// ===== sharing =====
+function publicLink(link){ return link.replace(/(#b=0x[0-9a-fA-F]{40}-\d+)\.[0-9a-fA-F]{64}$/, "$1"); }
+function postHref(){
+  const c = shareCtx; if (!c) return "#";
+  const h = $("xHandle").value.trim().replace(/^@+/, "").replace(/[^A-Za-z0-9_]/g, "").slice(0, 15);
+  const text = (h ? "@" + h + " " : "") + "I sealed a message for you. It opens " + fmtDay(c.unlock) + ".";
+  return "https://x.com/intent/post?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(publicLink(c.link));
+}
+function openShare(c){
+  shareCtx = c;
+  $("shareLink").value = c.link; $("shareMsg").textContent = ""; $("shareMsg").className = "msg";
+  $("shareWhat").textContent = (c.demo ? "Sample only. " : "") + "Opens " + fmt(c.unlock) + "." + (c.gift ? " This link holds the gift, so send it only to them." : "");
+  $("postWarn").textContent = c.gift ? "Public posts leave out the gift. They'll see the message on the day, and you send the full link privately so only they can claim it."
+    : c.inLink ? "Anyone who sees a public post can open this on the day." : "Anyone who sees a public post can open this message on the day.";
+  if (c.noKey) $("shareWhat").textContent += " The gift key isn't on this phone, so this link can't claim it.";
+  $("xPost").href = postHref();
+  $("shareSheet").hidden = false;
+}
+const closeShare = () => { $("shareSheet").hidden = true; };
+$("shareBtn").addEventListener("click", () => lastShare && openShare(lastShare));
+$("shareBtnPreview").addEventListener("click", () => lastShare && openShare(lastShare));
+$("shareClose").addEventListener("click", closeShare);
+$("shareSheet").addEventListener("click", e => { if (e.target === $("shareSheet")) closeShare(); });
+$("xHandle").addEventListener("input", () => { $("xPost").href = postHref(); });
+async function copyShare(){ try { await navigator.clipboard.writeText(shareCtx.link); return true; } catch (e) { $("shareLink").select(); return false; } }
+$("shareCopy").addEventListener("click", async () => { const ok = await copyShare(); if (ok) toast("Link copied"); else { $("shareMsg").className = "msg"; $("shareMsg").textContent = "Press and hold the link to copy it."; } });
+$("shareXdm").addEventListener("click", async () => { const ok = await copyShare(); $("shareMsg").className = "msg"; $("shareMsg").textContent = ok ? "Link copied. In X, open a chat with them and paste it." : "Copy the link above first, then paste it in a chat on X."; });
+$("xPost").addEventListener("click", e => { if (shareCtx && shareCtx.demo) { e.preventDefault(); $("shareMsg").textContent = "In the sample account, posting is turned off."; } else $("xPost").href = postHref(); });
+$("shareNative").addEventListener("click", async () => {
+  const m = $("shareMsg"); m.className = "msg";
+  if (!navigator.share || !online) { m.textContent = online ? "Your browser can't open the share menu. Copy the link instead." : "The share menu works on the live site."; return; }
+  try { await navigator.share({ title: APP_NAME, text: "I sealed a message for you. It opens " + fmtDay(shareCtx.unlock) + ".", url: shareCtx.link }); }
+  catch (e) { if (e.name !== "AbortError") m.textContent = "Couldn't open the share menu. Copy the link instead."; }
+});
+addEventListener("keydown", e => { if (e.key !== "Escape") return; if (!$("shareSheet").hidden) closeShare(); if (!$("fundSheet").hidden) closeFunds(); });
+
+
+// ===== polish helpers =====
+function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 1800); }
+addEventListener("scroll", () => document.querySelector(".bar").classList.toggle("scrolled", scrollY > 8), { passive:true });
+function countUp(root){
+  for (const b of root.querySelectorAll("[data-n]")) {
+    const end = Number(b.dataset.n), dec = Number(b.dataset.d || 0);
+    if (reduced || !end) { b.textContent = end.toLocaleString(undefined, { maximumFractionDigits:dec }); continue; }
+    const t0 = performance.now();
+    const step = t => { const p = Math.min(1, (t - t0) / 700), v = end * (1 - Math.pow(1 - p, 3)); b.textContent = v.toLocaleString(undefined, { minimumFractionDigits: p < 1 ? 0 : 0, maximumFractionDigits: p < 1 ? 0 : dec }); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+}
+
+// ===== voice recorder =====
+const voice = { stream:null, mr:null, ctx:null, an:null, raf:0, t0:0, tick:0, blob:null, url:null };
+function voiceReset(){
+  cancelAnimationFrame(voice.raf); clearInterval(voice.tick);
+  if (voice.stream) voice.stream.getTracks().forEach(t => t.stop());
+  if (voice.ctx) voice.ctx.close().catch(() => {});
+  Object.assign(voice, { stream:null, mr:null, ctx:null, an:null });
+  $("voice").classList.remove("on"); $("vTime").textContent = "0:00"; $("vWave").hidden = false;
+  $("vPlay").hidden = true; $("vUse").hidden = true; $("vAgain").hidden = true;
+  $("vHint").textContent = "Tap to record, up to 60 seconds.";
+  const c = $("vWave"), x = c.getContext && c.getContext("2d"); if (x) x.clearRect(0, 0, c.width, c.height);
+}
+function drawWave(){
+  const c = $("vWave"), x = c.getContext && c.getContext("2d"); if (!x || !voice.an) return;
+  c.width = c.clientWidth * devicePixelRatio; c.height = 56 * devicePixelRatio;
+  const data = new Uint8Array(voice.an.frequencyBinCount), col = "#171717";
+  const frame = () => {
+    voice.an.getByteFrequencyData(data);
+    x.clearRect(0, 0, c.width, c.height); x.fillStyle = col;
+    const n = 32, w = c.width / n;
+    for (let i = 0; i < n; i++) { const v = data[Math.floor(i * data.length / n / 2)] / 255, h = Math.max(4 * devicePixelRatio, v * c.height); x.globalAlpha = .45 + v * .55; x.fillRect(i * w + w * .2, (c.height - h) / 2, w * .6, h); }
+    voice.raf = requestAnimationFrame(frame);
+  };
+  frame();
+}
+async function voiceStart(){
+  voiceReset();
+  $("vHint").textContent = "Asking for your microphone…";
+  try {
+    if (!navigator.mediaDevices || !window.MediaRecorder) throw new Error("unsupported");
+    voice.stream = await navigator.mediaDevices.getUserMedia({ audio:true });
+  } catch (e) { $("vHint").textContent = !online ? "Claude's preview doesn't let pages use your microphone. Recording works once the site is hosted. For now you can choose an audio file." : e.name === "NotAllowedError" ? "Your microphone is blocked. Allow it for this site in your browser settings, then tap record again." : "This browser can't record audio. Try Safari or Chrome, or choose an audio file."; return; }
+  try { voice.ctx = new (window.AudioContext || window.webkitAudioContext)(); voice.an = voice.ctx.createAnalyser(); voice.an.fftSize = 256; voice.ctx.createMediaStreamSource(voice.stream).connect(voice.an); if (voice.ctx.state === "suspended") voice.ctx.resume().catch(() => {}); drawWave(); } catch (e) {}
+  const mime = pickMime("audio"), chunks = [];
+  voice.mr = new MediaRecorder(voice.stream, { mimeType: mime || undefined, audioBitsPerSecond: 24000 });
+  voice.mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+  voice.mr.onstop = () => {
+    const secs = Math.round((Date.now() - voice.t0) / 1000);
+    cancelAnimationFrame(voice.raf); clearInterval(voice.tick);
+    voice.stream.getTracks().forEach(t => t.stop()); if (voice.ctx) voice.ctx.close().catch(() => {});
+    voice.blob = new Blob(chunks, { type: (voice.mr.mimeType || mime || "audio/mp4").split(";")[0] }); voice.secs = secs;
+    if (voice.url) URL.revokeObjectURL(voice.url); voice.url = URL.createObjectURL(voice.blob);
+    $("voice").classList.remove("on"); $("vWave").hidden = true;
+    $("vPlay").src = voice.url; $("vPlay").hidden = false; $("vUse").hidden = false; $("vAgain").hidden = false;
+    $("vHint").textContent = voice.blob.size > LIMITS.audio ? "That came out a bit big. Try a shorter one." : "Have a listen, then use it or record again.";
+  };
+  voice.t0 = Date.now(); voice.mr.start(500); $("voice").classList.add("on"); $("vHint").textContent = "Recording… tap to stop.";
+  voice.tick = setInterval(() => { const s = Math.floor((Date.now() - voice.t0) / 1000); $("vTime").textContent = Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); if (s >= 60 && voice.mr.state === "recording") voice.mr.stop(); }, 200);
+}
+$("vRec").addEventListener("click", () => { if (voice.mr && voice.mr.state === "recording") voice.mr.stop(); else voiceStart(); });
+$("vAgain").addEventListener("click", voiceStart);
+$("vUse").addEventListener("click", async () => {
+  if (!voice.blob || voice.blob.size > LIMITS.audio) return;
+  await setMedia("audio", voice.blob, "Voice note, " + voice.secs + "s"); $("voice").hidden = true; voiceReset(); toast("Voice note added");
+});
+$("vFile").addEventListener("click", () => $("fileAudio").click());
+$("vCancel").addEventListener("click", () => { voiceReset(); $("voice").hidden = true; });
+
+// ===== add funds =====
+let fundPoll = 0, fundLast = null;
+async function refreshFunds(){
+  if (app.demo) { $("fUsdc").textContent = "120"; $("fEth").textContent = "0.05"; return; }
+  const rp = new V.JsonRpcProvider(RPC, CHAIN_ID, { staticNetwork:true });
+  const [u, e] = await Promise.all([usdcBalance(wallet.address), rp.getBalance(wallet.address).catch(() => null)]);
+  const set = (id, v, f) => { const b = $(id), s = v == null ? "–" : f(v); if (b.textContent !== s && b.textContent !== "–" && fundLast) { b.classList.remove("up"); void b.offsetWidth; b.classList.add("up"); toast("Funds arrived"); } b.textContent = s; };
+  set("fUsdc", u, usd); set("fEth", e, v => Number(V.formatUnits(v, 18)).toLocaleString(undefined, { maximumFractionDigits:4 }));
+  fundLast = Date.now();
+}
+async function openFunds(){
+  if (!signedIn()) { try { await askConnect("Connect the wallet you want to add funds to."); } catch (e) { return; } }
+  const a = app.demo ? "0x0000000000000000000000000000000000c0ffee" : wallet.address;
+  $("fAddr").value = a; $("fundMsg").textContent = ""; fundLast = null;
+  try { const q = V.qrcode(0, "M"); q.addData(a); q.make(); $("qr").innerHTML = q.createSvgTag({ cellSize:4, margin:0, scalable:true }); } catch (e) { $("qr").hidden = true; }
+  $("fundSheet").hidden = false; refreshFunds();
+  clearInterval(fundPoll); fundPoll = setInterval(refreshFunds, 8000);
+}
+function closeFunds(){ $("fundSheet").hidden = true; clearInterval(fundPoll); paintWallet(); if (!$("tab-profile").hidden) paintProfile(); }
+async function copyAddr(){ try { await navigator.clipboard.writeText($("fAddr").value); return true; } catch (e) { $("fAddr").select(); return false; } }
+$("fCopy").addEventListener("click", async () => toast(await copyAddr() ? "Address copied" : "Press and hold to copy"));
+for (const id of ["getUsdc","getEth"]) $(id).addEventListener("click", e => { if (app.demo) { e.preventDefault(); toast("Sample account only"); return; } copyAddr(); });
+$("fundClose").addEventListener("click", closeFunds);
+$("fundSheet").addEventListener("click", e => { if (e.target === $("fundSheet")) closeFunds(); });
+$("profFund").addEventListener("click", openFunds);
+$("giftFund").addEventListener("click", openFunds);
+
+// ===== game layer: XP, levels, quests, badges =====
+const GI = { gift:"<svg  xmlns=\"http://www.w3.org/2000/svg\"  viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\" /> <path d=\"M12 8v13\" /> <path d=\"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\" /> <path d=\"M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5\" /> </svg>", wallet:"<svg  xmlns=\"http://www.w3.org/2000/svg\"  viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /> <path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" /> </svg>", clock:"<svg  xmlns=\"http://www.w3.org/2000/svg\"  viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <circle cx=\"12\" cy=\"12\" r=\"10\" /> <polyline points=\"12 6 12 12 16 14\" /> </svg>", mail:"<svg  xmlns=\"http://www.w3.org/2000/svg\"  viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z\" /> <path d=\"m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10\" /> </svg>", inbox:"<svg  xmlns=\"http://www.w3.org/2000/svg\"  viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\" /> <path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\" /> </svg>", send:"<svg  xmlns=\"http://www.w3.org/2000/svg\"  viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\" /> <path d=\"m21.854 2.147-10.94 10.939\" /> </svg>", check:"<svg  xmlns=\"http://www.w3.org/2000/svg\"  viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M20 6 9 17l-5-5\" /> </svg>", lock:"<svg  xmlns=\"http://www.w3.org/2000/svg\"  viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" /> </svg>" };
+const LEVELS = ["New Wrapper","Gift Giver","Surprise Maker","Time Keeper","Legend"];
+function gameState(){
+  const S = app.sent || [], Rc = app.recv || [];
+  const usdcSent = S.reduce((a,x) => a + x.amount, 0n);
+  const q = [
+    { t:"Wrap your first gift", xp:50, done: S.length >= 1 },
+    { t:"Put USDC inside a gift", xp:25, done: S.some(x => x.amount > 0n) },
+    { t:"Get a read receipt", xp:30, done: S.some(x => x.openedAt) },
+    { t:"Wrap one that opens in a year or more", xp:40, done: S.some(x => x.unlockTime - x.createdAt >= 360*86400) },
+    { t:"Claim a gift someone sent you", xp:40, done: Rc.some(x => x.settled && x.amount > 0n) },
+    { t:"Wrap 5 gifts", xp:100, done: S.length >= 5 }
+  ];
+  const b = [
+    { t:"First wrap", i:"gift", done: S.length >= 1 },
+    { t:"Generous", i:"wallet", done: usdcSent >= V.parseUnits("20", 6) },
+    { t:"Long game", i:"clock", done: q[3].done },
+    { t:"Read it", i:"mail", done: q[2].done },
+    { t:"Collector", i:"inbox", done: Rc.length >= 3 },
+    { t:"High five", i:"send", done: S.length >= 5 }
+  ];
+  let xp = S.length * 50 + S.filter(x => x.amount > 0n).length * 25 + S.filter(x => x.openedAt).length * 30
+         + Rc.filter(x => x.unlockTime <= now()).length * 20 + Rc.filter(x => x.settled && x.amount > 0n).length * 40
+         + q.filter(x => x.done).reduce((a,x) => a + x.xp, 0);
+  const lv = Math.floor(xp / 200) + 1;
+  return { xp, lv, name: LEVELS[Math.min(lv - 1, LEVELS.length - 1)], into: xp % 200, quests:q, badges:b };
+}
+function paintGame(){
+  const g = gameState();
+  $("lvNum").textContent = g.lv; $("lvName").textContent = g.name;
+  $("xpText").textContent = g.xp + " XP · " + (200 - g.into) + " to level " + (g.lv + 1);
+  requestAnimationFrame(() => { $("xpFill").style.width = (g.into / 2) + "%"; });
+  $("lvlChip").hidden = !signedIn(); $("lvlChip").textContent = "LV " + g.lv;
+  $("quests").innerHTML = g.quests.map((x,i) => `<div class="quest rise ${x.done ? "done" : ""}" style="--i:${i}"><span class="box">${x.done ? GI.check : ""}</span><div>${esc(x.t)}</div><span class="xp">+${x.xp} XP</span></div>`).join("");
+  $("badges").innerHTML = g.badges.map((x,i) => `<div class="badge rise ${x.done ? "" : "locked"}" style="--i:${i}"><div class="em">${x.done ? GI[x.i] : GI.lock}</div>${esc(x.t)}</div>`).join("");
+  const key = "tc-badges" + (app.demo ? "-demo" : ""), had = jget(key, null), now1 = g.badges.filter(x => x.done).map(x => x.t);
+  if (had) {
+    const fresh = now1.filter(t => !had.includes(t));
+    fresh.forEach((t, i) => { const el = [...$("badges").children].find(b => b.textContent.trim() === t); if (el) { el.classList.remove("rise"); el.classList.add("unlock"); } setTimeout(() => toast("Badge unlocked: " + t), i * 1200); });
+    if (fresh.length) confetti();
+  }
+  jset(key, now1);
+  if (app.lastLv && g.lv > app.lastLv) { setTimeout(() => toast("Level up! You're now a " + g.name), 600); confetti(); }
+  app.lastLv = g.lv;
+}
+function xpPop(n){ if (reduced) { toast("+" + n + " XP"); return; } const el = document.createElement("div"); el.className = "xppop"; el.textContent = "+" + n + " XP"; document.body.appendChild(el); setTimeout(() => el.remove(), 1500); }
+
+// ===== signed-in area =====
+const app = { tab:"home", demo:false, sent:[], recv:[], filter:"all" };
+const jget = (k, d) => { try { return JSON.parse(store.get(k)) || d; } catch (e) { return d; } };
+const jset = (k, v) => store.set(k, JSON.stringify(v));
+const capKey = (addr, id) => addr.toLowerCase() + "-" + id;
+function saveMine(addr, id, info){ const m = jget("tc-mine", {}); m[capKey(addr,id)] = { ...(m[capKey(addr,id)]||{}), ...info }; jset("tc-mine", m); }
+function saveRecv(addr, id, info){ const r = jget("tc-recv", {}); const k = capKey(addr,id); r[k] = { addr, id:String(id), ...(r[k]||{}), ...info, at: (r[k]&&r[k].at) || Math.floor(now()) }; jset("tc-recv", r); }
+const capLink = (addr, id, key) => location.origin + location.pathname + "#b=" + addr + "-" + id + (key ? "." + key : "");
+const signedIn = () => !!wallet.address;
+
+function moveComposer(toApp){ (toApp ? $("tab-create") : $("write")).appendChild($("composer")); }
+let receiptPoll = 0;
+function watchReceipts(){
+  clearInterval(receiptPoll);
+  if (app.demo) return;
+  receiptPoll = setInterval(async () => {
+    if ($("app").hidden || !wallet.address || !contract()) return;
+    try {
+      const c = new V.Contract(contract(), ABI, new V.JsonRpcProvider(RPC, CHAIN_ID, { staticNetwork:true }));
+      for (const x of app.sent.filter(y => !y.openedAt && y.unlockTime <= now())) {
+        const g = await c.get(x.id);
+        if (Number(g.openedAt)) { x.openedAt = Number(g.openedAt); x.settled = g.settled; toast((x.label.startsWith("To ") ? x.label.slice(3) : "Someone") + " just opened your gift"); paintApp(); }
+      }
+    } catch (e) {}
+  }, 20000);
+}
+function enterApp(tab){
+  stopTimers(); view("app"); document.body.classList.add("inapp");
+  $("demoNote").hidden = !app.demo;
+  setTab(tab || "home");
+  loadApp(); watchReceipts();
+}
+function leaveApp(){ clearInterval(receiptPoll); $("lvlChip").hidden = true; document.body.classList.remove("inapp"); moveComposer(false); view("landing"); }
+function setTab(t){
+  app.tab = t;
+  for (const p of ["home","create","sent","received","profile"]) $("tab-" + p).hidden = p !== t;
+  for (const b of document.querySelectorAll(".tabbar button")) { if (b.dataset.tab === t) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); }
+  $("appTitle").textContent = { home:"Home", create:"New gift", sent:"Sent", received:"Received", profile:"Profile" }[t];
+  $("newBtn").hidden = t === "create";
+  moveComposer(t === "create");
+  if (t === "profile") paintProfile();
+  scrollTo(0,0);
+}
+document.querySelector(".tabbar").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) setTab(b.dataset.tab); });
+$("newBtn").addEventListener("click", () => setTab("create"));
+
+function sampleData(){
+  const d = 86400, n = Math.floor(now()), A = "0x0000000000000000000000000000000000c0ffee";
+  const mk = (id, label, unlock, amount, settled, extra) => ({ addr:A, id:String(id), label, createdAt:n - 20*d, unlockTime:unlock, amount:V.parseUnits(String(amount), 6), settled, complete:true, ...extra });
+  app.sent = [
+    mk(41, "To Mum", n + 5*d + 3600*4, 10, false, { key:"demo" }),
+    mk(38, "To Future me", n + 364*d, 0, false, {}),
+    mk(27, "To Sam", n - 2*d, 5, true, { key:"demo", openedAt:n - 2*d + 5400 }),
+    mk(33, "To Tunde", n - 1*d, 0, false, { key:"demo", openedAt:0 })
+  ];
+  app.recv = [
+    mk(52, "From Tolu", n + 19*d, 25, false, { key:"demo" }),
+    mk(19, "From Dami", n - 1*d, 15, false, { key:"demo", openedAt:0 })
+  ];
+}
+async function loadApp(){
+  if (app.demo) {
+    if (!app.seeded) { sampleData(); app.seeded = true; setTimeout(() => { const t = app.sent.find(x => x.label === "To Tunde"); if (app.demo && t && !t.openedAt) { t.openedAt = Math.floor(now()); toast("Tunde just opened your gift"); paintApp(); } }, 7000); }
+    paintApp(); return;
+  }
+  $("nextList").innerHTML = `<div class="skel"></div><div class="skel"></div>`; $("stats").innerHTML = `<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>`;
+  const addr = contract(), mine = jget("tc-mine", {}), recvLocal = jget("tc-recv", {});
+  const rp = new V.JsonRpcProvider(RPC, CHAIN_ID, { staticNetwork:true });
+  const read = async (a, id) => { const g = await new V.Contract(a, ABI, rp).get(id); return { addr:a, id:String(id), createdAt:Number(g.createdAt), unlockTime:Number(g.unlockTime), amount:g.amount, settled:g.settled, complete:Number(g.chunksAdded) >= Number(g.totalChunks), creator:g.creator, openedAt:Number(g.openedAt) }; };
+  try {
+    let sentIds = [], claimed = [];
+    if (addr) { const c = new V.Contract(addr, ABI, rp); [sentIds, claimed] = await Promise.all([c.sentBy(wallet.address), c.claimedBy(wallet.address)]); }
+    sentIds = sentIds.map(String).slice(-50).reverse();
+    app.sent = await Promise.all(sentIds.map(async id => { const x = await read(addr, id), m = mine[capKey(addr,id)] || {}; return { ...x, label: m.to ? "To " + m.to : "Message #" + id, key: m.key || null }; }));
+    const rk = Object.values(recvLocal);
+    for (const id of claimed.map(String)) if (!recvLocal[capKey(addr,id)]) rk.push({ addr, id });
+    app.recv = (await Promise.all(rk.slice(-50).map(async r => { try { const x = await read(r.addr, r.id); return { ...x, label: r.label || "Message #" + r.id, key: r.key || null }; } catch (e) { return null; } })))
+      .filter(x => x && x.creator.toLowerCase() !== wallet.address.toLowerCase()).reverse();
+  } catch (e) { app.sent = app.sent || []; app.recv = app.recv || []; $("nextList").innerHTML = `<div class="empty">Couldn't reach Base just now. Pull down to refresh.</div>`; }
+  paintApp();
+}
+function capCard(x, kind, i){
+  const open = x.unlockTime <= now(), g = x.amount > 0n;
+  const when = open ? "Opened " + fmtDay(x.unlockTime) : "Opens " + fmtDay(x.unlockTime) + " · in " + humanLeft(x.unlockTime);
+  const tags = [];
+  if (!x.complete) tags.push(`<span class="tag warn">Not fully saved</span>`);
+  if (g) tags.push(`<span class="tag money">${usd(x.amount)} USDC · ${x.settled ? "claimed" : open ? (kind === "recv" ? "ready to claim" : "waiting to be claimed") : "locked"}</span>`);
+  if (kind === "sent") tags.push(x.openedAt ? `<span class="tag money">Opened ${esc(fmtWhen(x.openedAt))}</span>` : open ? `<span class="tag">Not opened yet</span>` : `<span class="tag">Wrapped</span>`);
+  else tags.push(`<span class="tag">${open ? (x.openedAt ? "Opened · receipt sent" : "Opened") : "Wrapped"}</span>`);
+  const acts = [`<button class="pill dark" data-act="open" data-k="${kind}" data-id="${esc(x.id)}">${open ? "Open" : "View"}</button>`];
+  if (kind === "sent") acts.push(`<button class="pill ghost" data-act="share" data-k="${kind}" data-id="${esc(x.id)}">Send or share</button>`);
+  if (kind === "recv" && g && open && !x.settled && x.key) acts.push(`<button class="pill pink" data-act="claim" data-k="${kind}" data-id="${esc(x.id)}">Claim ${usd(x.amount)} USDC</button>`);
+  if (kind === "sent" && g && !x.settled && now() >= x.unlockTime + 365*86400) acts.push(`<button class="pill ghost" data-act="reclaim" data-k="${kind}" data-id="${esc(x.id)}">Take the gift back</button>`);
+  return `<div class="cap rise" style="--i:${i||0}"><span class="seal-ic ${open ? "open" : ""}">${open ? ICON_CHECK : ""}</span><b>${esc(x.label)}</b><p>${esc(when)}</p><div class="tags">${tags.join("")}</div><div class="acts">${acts.join("")}</div></div>`;
+}
+const emptyBox = (t, btn) => `<div class="empty">${esc(t)}${btn ? `<br><button class="pill pink" data-act="new">${esc(btn)}</button>` : ""}</div>`;
+function paintApp(){
+  const name = store.get("tc-name") || "";
+  $("hi").textContent = "Hi " + (name || (app.demo ? "there" : short(wallet.address || "")));
+  const all = [...app.sent.map(x => ({...x, kind:"sent"})), ...app.recv.map(x => ({...x, kind:"recv"}))];
+  const locked = app.sent.filter(x => x.amount > 0n && !x.settled).reduce((a,x) => a + x.amount, 0n);
+  const soon = all.filter(x => x.unlockTime > now()).sort((a,b) => a.unlockTime - b.unlockTime)[0];
+  const toClaim = app.recv.filter(x => x.amount > 0n && !x.settled && x.unlockTime <= now() && x.key);
+  $("stats").innerHTML = [
+    `<div class="stat rise" style="--i:0"><small>Gifts you wrapped</small><b data-n="${app.sent.length}">0</b><span>${app.sent.filter(x => x.unlockTime > now()).length} still wrapped · ${app.sent.filter(x => x.openedAt).length} read</span></div>`,
+    `<div class="stat rise" style="--i:1"><small>USDC locked</small><b data-n="${Number(V.formatUnits(locked, 6))}" data-d="2">0</b><span>in your gifts</span></div>`,
+    `<div class="stat rise" style="--i:2"><small>Next to open</small><b>${soon ? esc(humanLeft(soon.unlockTime)) : "–"}</b><span>${soon ? esc(soon.label) : "Nothing waiting"}</span></div>`,
+    `<div class="stat rise ${toClaim.length ? "hot" : ""}" style="--i:3"><small>Gifts to claim</small><b data-n="${toClaim.length}">0</b><span>${toClaim.length ? usd(toClaim.reduce((a,x) => a + x.amount, 0n)) + " USDC for you" : "None right now"}</span></div>`
+  ].join("");
+  countUp($("stats"));
+  const next = [...toClaim.map(x => ({...x, kind:"recv"})), ...all.filter(x => x.unlockTime > now()).sort((a,b) => a.unlockTime - b.unlockTime)].slice(0, 3);
+  $("nextList").innerHTML = next.length ? next.map((x,i) => capCard(x, x.kind, i)).join("") : emptyBox("No gifts yet.", "Wrap your first one");
+  const feed = [];
+  for (const x of app.sent) { feed.push([x.createdAt, "You wrapped " + x.label.replace(/^To /, "a gift for ")]); if (x.openedAt) feed.push([x.openedAt, (x.label.startsWith("To ") ? x.label.slice(3) : x.label) + " opened your gift"]); else if (x.unlockTime <= now()) feed.push([x.unlockTime, "Your gift " + x.label.replace(/^To /, "for ") + " is ready to open"]); }
+  for (const x of app.recv) { if (x.unlockTime <= now()) feed.push([x.unlockTime, (x.label.startsWith("From ") ? "A gift " + x.label.replace(/^From /, "from ") : x.label) + " opened"]); if (x.settled && x.amount > 0n) feed.push([x.unlockTime, "Gift of " + usd(x.amount) + " USDC claimed"]); }
+  feed.sort((a,b) => b[0] - a[0]);
+  $("activity").innerHTML = feed.length ? feed.slice(0, 8).map(([t, s]) => `<div><span>${esc(s)}</span><time>${esc(fmtDay(t))}</time></div>`).join("") : `<div><span>Your activity shows up here.</span></div>`;
+  paintSent(); paintGame();
+  $("recvList").innerHTML = app.recv.length ? app.recv.map((x,i) => capCard(x, "recv", i)).join("") : emptyBox("Messages people send you show up here once you open their link.");
+}
+function paintSent(){
+  const f = app.filter, list = app.sent.filter(x => f === "all" || (f === "locked" && x.unlockTime > now()) || (f === "open" && x.unlockTime <= now()) || (f === "gift" && x.amount > 0n));
+  $("sentList").innerHTML = list.length ? list.map((x,i) => capCard(x, "sent", i)).join("") : emptyBox(app.sent.length ? "Nothing here with this filter." : "You haven't wrapped anything yet.", app.sent.length ? "" : "Wrap your first one");
+}
+$("sentFilter").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; app.filter = b.dataset.f; for (const x of $("sentFilter").children) x.setAttribute("aria-pressed", x === b ? "true" : "false"); paintSent(); });
+
+const sampleContent = x => ({ text: x.label.startsWith("To Mum") ? "Mum, thank you for everything this year. Dinner is on me." : "If you're reading this, you made it. Proud of you.", to: x.label.replace(/^(To|From) /, ""), from: x.label.startsWith("From") ? x.label.slice(5) : (store.get("tc-name") || "Me"), sealedAt: x.createdAt, media:{} });
+document.getElementById("app").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  if (b.dataset.act === "new") return setTab("create");
+  const list = b.dataset.k === "sent" ? app.sent : app.recv, x = list.find(y => y.id === b.dataset.id); if (!x) return;
+  if (b.dataset.act === "open") {
+    if (app.demo) return showOpen({ round:roundFor(x.unlockTime), preview:sampleContent(x), previewOpen: x.unlockTime <= now(), gift:{ amount:x.amount, settled:x.settled }, demo:true, demoItem:x, facts:"Sample message from the sample account." });
+    location.hash = "b=" + x.addr + "-" + x.id + (x.key ? "." + x.key : "");
+    return;
+  }
+  if (b.dataset.act === "share") {
+    if (app.demo) return openShare({ link: location.origin + location.pathname + "#b=sample", unlock:x.unlockTime, gift:x.amount > 0n, inLink:false, demo:true });
+    return openShare({ link: capLink(x.addr, x.id, x.key), unlock:x.unlockTime, gift:x.amount > 0n, inLink:false, noKey: x.amount > 0n && !x.key });
+  }
+  if (b.dataset.act === "copy") {
+    if (app.demo) { b.textContent = "Sample only"; return; }
+    if (x.amount > 0n && !x.key) { b.textContent = "Gift key not on this phone"; }
+    try { await navigator.clipboard.writeText(capLink(x.addr, x.id, x.key)); if (!(x.amount > 0n && !x.key)) b.textContent = "Copied"; } catch (err) { b.textContent = "Couldn't copy"; }
+    setTimeout(() => b.textContent = "Copy link", 2000); return;
+  }
+  if (b.dataset.act === "claim") {
+    if (app.demo) { x.settled = true; confetti(); paintApp(); return; }
+    location.hash = "b=" + x.addr + "-" + x.id + "." + x.key; return;
+  }
+  if (b.dataset.act === "reclaim") {
+    b.disabled = true;
+    try { await (await new V.Contract(x.addr, ABI, wallet.signer).reclaim(x.id)).wait(); x.settled = true; paintApp(); } catch (err) { b.textContent = friendly(err).slice(0, 40); }
+    b.disabled = false;
+  }
+});
+$("addLinkBtn").addEventListener("click", () => {
+  const v = $("addLink").value.trim(), m = $("addLinkMsg"), h = v.slice(v.indexOf("#") + 1);
+  const mt = /^b=(0x[0-9a-fA-F]{40})-(\d+)(?:\.([0-9a-fA-F]{64}))?$/.exec(h);
+  if (!mt) { m.className = "msg bad"; m.textContent = "That doesn't look like a message link from here."; return; }
+  if (app.demo) { m.className = "msg"; m.textContent = "In the sample account, links aren't saved."; return; }
+  saveRecv(mt[1], mt[2], { key: mt[3] || null }); $("addLink").value = ""; m.className = "msg ok"; m.textContent = "Added."; loadApp();
+});
+
+async function paintProfile(){
+  const name = store.get("tc-name") || "";
+  $("nameIn").value = name; $("profName").textContent = name || "You";
+  $("profAddr").textContent = app.demo ? "Sample account" : wallet.address;
+  $("copyAddr").hidden = app.demo;
+  if (app.demo) { $("balUsdc").textContent = "120"; $("balEth").textContent = "0.05"; return; }
+  const rp = new V.JsonRpcProvider(RPC, CHAIN_ID, { staticNetwork:true });
+  const [u, e] = await Promise.all([usdcBalance(wallet.address), rp.getBalance(wallet.address).catch(() => null)]);
+  $("balUsdc").textContent = u == null ? "–" : usd(u);
+  $("balEth").textContent = e == null ? "–" : Number(V.formatUnits(e, 18)).toLocaleString(undefined, { maximumFractionDigits:4 });
+}
+$("nameIn").addEventListener("change", () => { store.set("tc-name", $("nameIn").value.trim().slice(0,30)); $("profName").textContent = $("nameIn").value.trim() || "You"; paintApp(); });
+$("copyAddr").addEventListener("click", async () => { try { await navigator.clipboard.writeText(wallet.address); $("copyAddr").textContent = "Copied"; } catch (e) {} setTimeout(() => $("copyAddr").textContent = "Copy", 1500); });
+$("signOut").addEventListener("click", () => { app.demo = false; disconnect(); leaveApp(); });
+function startDemo(){ app.demo = true; wallet.address = "0x0000000000000000000000000000000000c0ffee"; $("sheet").hidden = true; paintWallet(); enterApp("home"); }
+$("useDemo").addEventListener("click", startDemo);
+$("tryDemo").addEventListener("click", startDemo);
+$("toApp").addEventListener("click", () => enterApp("sent"));
+
+async function restore(){
+  const kind = store.get("tc-kind");
+  try {
+    if (kind === "injected" && window.ethereum) {
+      const a = await window.ethereum.request({ method:"eth_accounts" });
+      if (a && a.length) await useProvider(window.ethereum, "injected");
+    } else if (kind === "base") {
+      await loadScript("baseaccount.js");
+      const eip = window.BaseAccount.createBaseAccountSDK({ appName: APP_NAME, appChainIds:[CHAIN_ID] }).getProvider();
+      const a = await eip.request({ method:"eth_accounts" });
+      if (a && a.length) await useProvider(eip, "base");
+    }
+  } catch (e) {}
+}
+
+// ===== motion (GSAP + Lenis), optional =====
+function initMotion(){
+  const M = window.Motion; if (!M || reduced) return;
+  const { gsap, ScrollTrigger, SplitText, Lenis } = M;
+  try { const lenis = new Lenis({ autoRaf:true }); window.__lenis = lenis; lenis.on("scroll", ScrollTrigger.update); } catch (e) {}
+  const heroIn = () => {
+    try { const split = new SplitText(".hero h1", { type:"lines", mask:"lines" }); gsap.from(split.lines, { yPercent:110, duration:1.1, ease:"expo.out", stagger:.09 }); } catch (e) {}
+    gsap.from(".hero p, .hero .ctas, .hero .trust", { y:14, opacity:0, duration:.9, ease:"power3.out", stagger:.07, delay:.3 });
+    gsap.from("#demo", { y:60, scale:.85, rotation:-6, opacity:0, duration:1.2, ease:"back.out(1.6)", delay:.35 });
+    gsap.utils.toArray(".sprinkles g > *").forEach((el, i) => gsap.to(el, { y: i % 2 ? 10 : -10, x: i % 3 ? 6 : -6, rotation: i % 2 ? 25 : -25, duration: 2.6 + (i % 4) * .5, ease:"sine.inOut", yoyo:true, repeat:-1, transformOrigin:"50% 50%" }));
+    gsap.from(".sticker", { scale:0, rotation:-20, duration:.6, ease:"back.out(2.2)", stagger:.08, delay:.6 });
+  };
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(heroIn);
+  gsap.utils.toArray(".sec > h2, .steps li, #ideas .chip, #composer, .why div, .cta").forEach((el, i) =>
+    gsap.from(el, { y:26, opacity:0, duration:.9, ease:"power3.out", delay: el.classList.contains("chip") ? (i % 6) * .04 : 0, scrollTrigger:{ trigger:el, start:"top 90%", once:true } }));
+}
+initMotion();
+
+// ===== start =====
+async function probe(){
+  try { const c = new AbortController(); setTimeout(() => c.abort(), 5000); return (await fetch(DRAND[0] + "/info", { signal:c.signal })).ok; }
+  catch (e) { return false; }
+}
+(async () => {
+  setWhen(Math.floor(now()) + 365*86400, $("chips").children[3]);
+  online = !!V && await probe();
+  $("preview").hidden = online;
+  refreshBase(); paintMedia();
+  if (online) {
+    await restore();
+    if (!(await openFromHash()) && signedIn()) enterApp("home");
+    addEventListener("hashchange", () => { if (/^#[mb]=/.test(location.hash)) { stopTimers(); openFromHash(); } });
+  }
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
