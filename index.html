@@ -2412,11 +2412,11 @@ async function probe(){
     document.querySelectorAll("[data-xmas]").forEach(function(el){ el.textContent = el.getAttribute("data-xmas"); });
     var lk = root.dataset.look, NM = { pine:["Red","Pine"], night:["Red","Navy"], wine:["Red","Wine"] }[lk];
     if (NM) { document.querySelectorAll("[data-xmas-cor]").forEach(function(el){ el.textContent = NM[0]; }); document.querySelectorAll("[data-xmas-cap]").forEach(function(el){ el.textContent = NM[1]; }); }
-    var sn = document.createElement("div"); sn.id = "snow"; sn.setAttribute("aria-hidden", "true");
+    if (lk !== "blue") { var sn = document.createElement("div"); sn.id = "snow"; sn.setAttribute("aria-hidden", "true");
     for (var k = 0; k < 26; k++) { var f = document.createElement("i"), sz = 3 + Math.random() * 5;
       f.style.cssText = "--x:" + (Math.random() * 100).toFixed(1) + "%;--s:" + sz.toFixed(1) + "px;--d:" + (9 + Math.random() * 10).toFixed(1) + "s;--dl:-" + (Math.random() * 18).toFixed(1) + "s;--sw:" + (Math.random() * 60 - 30).toFixed(0) + "px;opacity:" + (0.5 + Math.random() * 0.45).toFixed(2);
       sn.appendChild(f); }
-    document.body.appendChild(sn);
+    document.body.appendChild(sn); }
   }
   document.getElementById("themeBtn").addEventListener("click", flip);
   document.getElementById("menuTheme").addEventListener("click", flip);
